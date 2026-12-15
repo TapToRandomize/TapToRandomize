@@ -227,6 +227,18 @@ locate_rom
 echo "LandstalkerRomPath=$found_rom_path" >> randomizerlauncher.ini
 found_rom_path=""
 echo "LandstalkerPreset='default.json'" >> randomizerlauncher.ini
+echo "WB3Entrance=1" >> randomizerlauncher.ini
+echo "WB3InitEquip=1" >> randomizerlauncher.ini
+echo "WB3InitHearts=1" >> randomizerlauncher.ini
+echo "WB3MinHeart=1" >> randomizerlauncher.ini
+echo "WB3Biomeka=0" >> randomizerlauncher.ini
+echo "WB3RandoDir=WB3Rando" >> randomizerlauncher.ini
+rom_hash=""
+rom_filename_pattern="*[Ww]onder*[Bb]oy*[Mm]onster*[Ww]orld*"
+rom_base_path="$BaseGameDir/$BaseGenesisDir/"
+locate_rom
+echo "WB3RomPath=$found_rom_path" >> randomizerlauncher.ini
+found_rom_path=""
 rom_hash="1429148932"
 rom_filename_pattern="*[Ss]hadowrun*.s[mf]c"
 rom_base_path="$BaseGameDir/$BaseSnesDir/"

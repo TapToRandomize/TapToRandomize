@@ -143,6 +143,35 @@ bof2_options(){
         fi
         echo "$bof2flags"
 }
+wb3_options(){
+        wb3flags=()
+        if (( WB3Entrance > 0 )); then
+                wb3flags+=(--entrance on)
+        else
+                wb3flags+=(--entrance off)
+        fi
+        if (( WB3InitEquip > 0 )); then
+                wb3flags+=(--initequip on)
+        else
+                wb3flags+=(--initequip off)
+        fi
+        if (( WB3InitHearts > 0 )); then
+                wb3flags+=(--inithearts on)
+        else
+                wb3flags+=(--inithearts off)
+        fi
+        if (( WB3MinHeart > 0 )); then
+                wb3flags+=(--minheart require)
+        else
+                wb3flags+=(--minheart none)
+        fi
+        if (( WB3Biomeka > 0 )); then
+                wb3flags+=(--biomeka easy)
+        else
+                wb3flags+=(--biomeka standard)
+        fi
+        echo "${wb3flags[*]}"
+}
 ffl2_options(){
 	    ffl2options='-'
         if (( FFL2Evolutions > 0 )); then
@@ -446,6 +475,24 @@ bof2(){
         cd ../../
         SystemForAutolaunch=SNES
 }
+wb3(){
+        BaseRandoDir=$BaseGameDir/$BaseGenesisDir/$WB3RandoDir
+        shift_old_seeds
+        cd randomizers/wb3rando/
+        wb3_options
+        cp "$WB3RomPath" ./wb3.md
+        # SRM's patcher has a latent list-management bug that makes a small
+        # fraction of seeds fail to produce a ROM; retry with a fresh seed so
+        # a launch almost always yields one.
+        for (( attempt = 1; attempt <= 5; attempt++ )); do
+                if "$PY" headless.py wb3.md "${wb3flags[@]}" --seed "$RANDOM" --outdir "$BaseRandoDir/current"; then
+                        break
+                fi
+        done
+        rm wb3.md
+        cd ../../
+        SystemForAutolaunch=Genesis
+}
 alttp-a(){
         BaseRandoDir=$BaseGameDir/$BaseSnesDir/$ALTTPRandoDir
         shift_old_seeds
@@ -656,6 +703,7 @@ call_menu(){
                fft "Final Fantasy Tactics PSX (Abyssonym)"
                mg "Metal Gear MSX (Wijnen)"
                landstalker "Landstalker Genesis (Dinopony)"
+               wb3 "Wonder Boy in Monster World Genesis (dethwing)"
                sr "Shadowrun SNES (Osteoclave)"
                alttp-door "A Link To The Past Door Randomizer SNES (aerinon)"
                ladx "Link's Awakening DX (daid)"
@@ -707,6 +755,7 @@ call_menu(){
                 fft) fft ;;
                 mg) mg ;;
                 landstalker) landstalker ;;
+                wb3) wb3 ;;
                 sr) sr ;;
                 alttp-door) alttp-door ;;
                 ladx) ladx ;;
@@ -749,6 +798,7 @@ case $1 in
         mg) mg ;;
         mn64) mn64 ;;
         landstalker) landstalker ;;
+        wb3) wb3 ;;
         sr) sr ;;
         alttp-door) alttp-door ;;
         gs) gs ;;
