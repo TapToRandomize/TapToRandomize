@@ -172,6 +172,33 @@ wb3_options(){
         fi
         echo "${wb3flags[*]}"
 }
+dw_options(){
+        # Assemble the Digimon World randomizer settings JSON from toggles.
+        local dig=false tech=false starter=false chest=false evo=false patch=false
+        (( DW1Digimon   > 0 )) && dig=true
+        (( DW1Techs     > 0 )) && tech=true
+        (( DW1Starters  > 0 )) && starter=true
+        (( DW1Chests    > 0 )) && chest=true
+        (( DW1Evolution > 0 )) && evo=true
+        (( DW1Patches   > 0 )) && patch=true
+        local seed="$RANDOM"
+        dwsettings=$(cat <<JSON
+{
+  "general": { "LogLevel": "casual", "InputFile": "dw.bin", "OutputFile": "dw.bin", "Seed": "$seed", "Hash": "" },
+  "digimon": { "Enabled": $dig, "MatchValue": true, "ValuableItemCutoff": 1000, "DroppedItem": true, "DropRate": true },
+  "techs": { "Enabled": $tech, "Power": true, "RandomizationMode": "random", "Cost": true, "Accuracy": true, "Effect": true, "EffectChance": true, "TypeEffectiveness": true },
+  "starter": { "Enabled": $starter, "Fresh": true, "InTraining": true, "Rookie": true, "Champion": true, "Ultimate": true, "UseWeakestTech": true, "Digimon": "Random" },
+  "recruitment": { "Enabled": true },
+  "chests": { "Enabled": $chest, "AllowEvolutionItems": true },
+  "tokomon": { "Enabled": true, "ConsumableOnly": false },
+  "techGifts": { "Enabled": true },
+  "mapItems": { "Enabled": true, "MatchValue": true, "ValuableItemCutoff": 1000, "FoodOnly": false },
+  "evolution": { "Enabled": $evo, "Requirements": true, "ObtainAllMode": false, "SpecialEvolutions": true },
+  "patches": { "Enabled": $patch }
+}
+JSON
+)
+}
 ffl2_options(){
 	    ffl2options='-'
         if (( FFL2Evolutions > 0 )); then
@@ -493,6 +520,18 @@ wb3(){
         cd ../../
         SystemForAutolaunch=Genesis
 }
+dw(){
+        BaseRandoDir=$BaseGameDir/$BasePSXDir/$DW1RandoDir
+        shift_old_seeds
+        cd randomizers/digimonrando/
+        dw_options
+        cp "$DW1RomPath" ./dw.bin
+        "$PY" digimon_randomize.py -settings "$dwsettings"
+        mv dw.bin "$BaseRandoDir/current/"
+        mv randomize*.log "$BaseRandoDir/current/" 2>/dev/null
+        cd ../../
+        SystemForAutolaunch=PSX
+}
 alttp-a(){
         BaseRandoDir=$BaseGameDir/$BaseSnesDir/$ALTTPRandoDir
         shift_old_seeds
@@ -698,6 +737,7 @@ call_menu(){
                cotm "Circle of the Moon (calm-palm)"
                ar "Actraiser Randomizer (Osteoclave)"
                bof3vv "Breath of Fire 3 PSX (Abyssonym)"
+               dw "Digimon World PS1 (Challener)"
                bof2 "Breath of Fire II SNES (Painsong)"
                ffl2 "Final Fantasy Legend 2 GB (Abyssonym)"
                fft "Final Fantasy Tactics PSX (Abyssonym)"
@@ -762,6 +802,7 @@ call_menu(){
                 gs) gs ;;
                 mn64) mn64 ;;
                 megaman) megaman ;;
+                dw) dw ;;
                 *) clear
                 exit 0 ;;
         esac
@@ -804,6 +845,7 @@ case $1 in
         gs) gs ;;
         ladx) ladx ;;
         megaman) megaman ;;
+        dw) dw ;;
         *) call_menu ;;
         #No valid argument entered, start up the menu if we can
 esac

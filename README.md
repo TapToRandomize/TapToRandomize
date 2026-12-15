@@ -98,6 +98,8 @@ ffl2 (GBA Final Fantasy Legend 2 (Mighty Power))
 
 fft (PSX Final Fantasy Tactics)
 
+bof2 (SNES Breath of Fire II (Painsong))
+
 (from wijnen)
 
 mg (MSX Metal Gear)
@@ -113,6 +115,14 @@ alttp-door (SNES A Link To The Past Door Randomizer) (BETA, does not allow optio
 (from daid)
 
 ladx (GBC Link's Awakening DX) (BETA does not allow option changing easily)
+
+(from dethwing, built on GateGuy's Simple Randomizer Maker)
+
+wb3 (Genesis Wonder Boy in Monster World)
+
+(from Tristan Challener: https://github.com/meekrhino/digimon_world_randomizer , vendored with attribution; it carries no formal license)
+
+dw (PSX Digimon World)
 
 Version: 0.3.0
 Author: akerasi (Allen Tipper)
@@ -153,5 +163,11 @@ Niamek, for the original version of the Solar Jetman randomizer which I've forke
 cleartonic for the Dragon Quest 3 Heavenly Flight randomizer https://github.com/cleartonic/dq3hf
 
 calm-palm for the Castlevania Cirlce of the Moon randomizer https://github.com/calm-palm/cotm-randomizer/
+
+abyssonym for the Breath of Fire II "Painsong" randomizer https://github.com/abyssonym/painsong
+
+GateGuy for the Simple Randomizer Maker engine, and dethwing for the Wonder Boy in Monster World randomizer built on it
+
+Tristan Challener (meekrhino) for the Digimon World randomizer https://github.com/meekrhino/digimon_world_randomizer , vendored with attribution; it carries no formal software license, so please direct licensing questions to the author
 
 And last but not least, the MiSTer FPGA project: https://github.com/MiSTer-devel/Wiki_MiSTer/wiki

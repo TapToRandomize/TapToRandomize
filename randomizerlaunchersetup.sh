@@ -239,6 +239,19 @@ rom_base_path="$BaseGameDir/$BaseGenesisDir/"
 locate_rom
 echo "WB3RomPath=$found_rom_path" >> randomizerlauncher.ini
 found_rom_path=""
+echo "DW1Digimon=1" >> randomizerlauncher.ini
+echo "DW1Techs=1" >> randomizerlauncher.ini
+echo "DW1Starters=1" >> randomizerlauncher.ini
+echo "DW1Chests=1" >> randomizerlauncher.ini
+echo "DW1Evolution=1" >> randomizerlauncher.ini
+echo "DW1Patches=0" >> randomizerlauncher.ini
+echo "DW1RandoDir=DigimonRando" >> randomizerlauncher.ini
+rom_hash=""
+rom_filename_pattern="*[Dd]igimon*[Ww]orld*.bin"
+rom_base_path="$BaseGameDir/$BasePSXDir/"
+locate_rom
+echo "DW1RomPath=$found_rom_path" >> randomizerlauncher.ini
+found_rom_path=""
 rom_hash="1429148932"
 rom_filename_pattern="*[Ss]hadowrun*.s[mf]c"
 rom_base_path="$BaseGameDir/$BaseSnesDir/"
