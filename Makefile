@@ -5,7 +5,7 @@ ifeq ($(VERSION),)
 VERSION := dev
 endif
 
-all: dq3hf cotm-randomizer python-bundle mbc randstalker taptorandomize
+all: dq3hf cotm-randomizer python-bundle wheels mbc randstalker taptorandomize
 
 dq3hf:
 	cd vendor/dq3hf && make
@@ -15,6 +15,10 @@ cotm-randomizer:
 # Archipelago 0.6.x needs 3.10+; stock MiSTer only has 3.9.
 python-bundle:
 	if [ ! -x vendor/python-armhf/bin/python3.12 ]; then bash scripts/fetch-python.sh; fi
+# Build armhf wheels for compiled deps that lack a prebuilt armhf wheel
+# (PyYAML, bsdiff4, pyevermizer). Must run on the armhf build host.
+wheels: python-bundle
+	bash scripts/build-wheels.sh
 randstalker:
 	cd vendor/randstalker/ && sh build_unix.sh
 mbc:
@@ -27,6 +31,7 @@ taptorandomize: python-bundle
 	cp -R vendor/cotm-randomizer build/TapToRandomize/randomizers/
 	bash scripts/bundle-archipelago.sh vendor/ArchipelagoMiSTer build/TapToRandomize/randomizers/archipelago-0.5.0-MiSTerFPGA
 	cp -R vendor/python-armhf build/TapToRandomize/randomizers/python-armhf
+	if [ -d vendor/wheels-armhf ]; then cp -R vendor/wheels-armhf build/TapToRandomize/randomizers/wheels-armhf; fi
 	cp -R vendor/actraiser-randomizer build/TapToRandomize/randomizers/
 	cp -R vendor/ALttPDoorRandomizer build/TapToRandomize/randomizers/
 	cp -R vendor/bof3_vast_violence build/TapToRandomize/randomizers/

@@ -57,7 +57,17 @@ archipelago_generate(){
 	# ModuleUpdate is patched at build time to skip auto-install
 	# (scripts/bundle-archipelago.sh), so this pre-install is the sole
 	# dependency mechanism.
-	python -m pip install colorama websockets PyYAML jellyfish jinja2 schema bsdiff4 platformdirs certifi orjson typing_extensions requests "setuptools<81" --cache-dir=/media/fat/Scripts/randomizers/taptorandomizetmp/
+	# Compiled deps with no prebuilt armhf wheel (PyYAML, bsdiff4, and pyevermizer
+	# for soe) ship as prebuilt armhf wheels under wheels-armhf/ and are picked up
+	# via --find-links, so no compiler is needed on the MiSTer. pyevermizer is only
+	# added when that wheel dir is present.
+	FindLinks=()
+	Pkgs=(colorama websockets PyYAML jellyfish jinja2 schema bsdiff4 platformdirs certifi orjson typing_extensions requests "setuptools<81")
+	if [ -d "$RandomizerBasedir/wheels-armhf" ]; then
+		FindLinks+=(--find-links "$RandomizerBasedir/wheels-armhf")
+		Pkgs+=(pyevermizer)
+	fi
+	python -m pip install "${FindLinks[@]}" "${Pkgs[@]}" --cache-dir=/media/fat/Scripts/randomizers/taptorandomizetmp/
 	python $RandomizerBasedir/yamlupdater.py
         if [[ -z ${TmpDir} ]]; then
                 echo "TmpDir variable does not exist; if TmpDir is not set, this cannot run."

@@ -234,6 +234,30 @@ PY
 fi
 
 # ---------------------------------------------------------------------------
+# 9. Wheel bundling: build-wheels.sh arch guard + Makefile wiring.
+# ---------------------------------------------------------------------------
+section "Wheel bundling"
+if [ -f scripts/build-wheels.sh ]; then
+    # On a non-32-bit-ARM host the script must refuse (wheels would be wrong arch).
+    if [ "$(uname -m)" != "armv7l" ]; then
+        if bash scripts/build-wheels.sh >/dev/null 2>&1; then
+            fail "build-wheels.sh refuses on non-arm host"
+        else
+            pass "build-wheels.sh refuses on non-arm host"
+        fi
+    else
+        skip "build-wheels.sh arch guard" "on armv7l (would actually build wheels)"
+    fi
+    if command -v make >/dev/null 2>&1 && make -n taptorandomize 2>/dev/null | grep -q "wheels-armhf"; then
+        pass "Makefile copies wheels-armhf into build"
+    else
+        fail "Makefile copies wheels-armhf into build"
+    fi
+else
+    skip "wheel bundling" "scripts/build-wheels.sh missing"
+fi
+
+# ---------------------------------------------------------------------------
 # Summary
 # ---------------------------------------------------------------------------
 printf '\n== summary ==\n'

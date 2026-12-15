@@ -3,4 +3,5 @@ TapToRandomize*.zip
 __pycache__/
 *.pyc
 vendor/python-armhf/
+vendor/wheels-armhf/
 
