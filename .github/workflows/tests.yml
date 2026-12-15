@@ -11,6 +11,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          # Full history + tags so `git describe --tags` (the Makefile VERSION)
+          # resolves on CI. A shallow checkout has no tags, so VERSION would
+          # fall back to "dev" and the version check could not be exercised.
+          fetch-depth: 0
 
       - name: Install shellcheck
         run: |

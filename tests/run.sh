@@ -187,20 +187,28 @@ fi
 # 7. Makefile: VERSION resolves from a git tag; build dry-run is coherent.
 # ---------------------------------------------------------------------------
 section "Makefile (VERSION + dry-run)"
-if command -v make >/dev/null 2>&1; then
-    TAGVER="$(make -n taptorandomize 2>/dev/null | grep -oE 'TapToRandomize-[0-9][0-9.]*\.zip' | head -1)"
-    if [ -n "$TAGVER" ]; then
-        pass "Makefile VERSION resolves ($TAGVER)"
+if ! command -v make >/dev/null 2>&1; then
+    skip "Makefile checks" "make not installed"
+else
+    # VERSION derives from the nearest reachable git tag. A tagless checkout
+    # (some CI configs) has no tag; that is the documented "dev" fallback, so
+    # skip rather than fail. When a tag IS reachable the version must be numeric.
+    DESCRIBE="$(git describe --tags --abbrev=0 2>/dev/null || true)"
+    if [ -z "$DESCRIBE" ]; then
+        skip "Makefile VERSION resolves" "no git tag reachable (dev fallback)"
     else
-        fail "Makefile VERSION resolves"
+        TAGVER="$(make -n taptorandomize 2>/dev/null | grep -oE 'TapToRandomize-[0-9][0-9.]*\.zip' | head -1)"
+        if [ -n "$TAGVER" ]; then
+            pass "Makefile VERSION resolves ($TAGVER)"
+        else
+            fail "Makefile VERSION resolves (tag $DESCRIBE reachable but VERSION not numeric)"
+        fi
     fi
     if make -n taptorandomize 2>/dev/null | grep -q "python-armhf"; then
         pass "Makefile references python-armhf bundle"
     else
         fail "Makefile references python-armhf bundle"
     fi
-else
-    skip "Makefile checks" "make not installed"
 fi
 
 # ---------------------------------------------------------------------------
