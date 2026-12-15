@@ -1,0 +1,11 @@
+# Vendored source packages built into wheels at build time. These are NOT on
+# PyPI, so they cannot be pip-installed from the index; they ship as local
+# wheels under wheels-armhf/ (the launcher installs them with --no-index).
+# One source path per line, relative to the repo root. The wheel version is
+# derived by setuptools_scm from the submodule's git tag, so the submodule must
+# be initialized (git submodule update --init <path>).
+#
+# zilliandomizer: pure-Python dependency of the Archipelago zillion world
+# (worlds/zillion imports zilliandomizer.* at load time). GitHub-only, so it
+# must be vendored. Its wheel is py3-none-any (arch-independent).
+vendor/zilliandomizer

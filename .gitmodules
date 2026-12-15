@@ -49,3 +49,6 @@
 [submodule "vendor/bof3_vast_violence"]
 	path = vendor/bof3_vast_violence
 	url = https://github.com/abyssonym/vast_violence.git
+[submodule "vendor/zilliandomizer"]
+	path = vendor/zilliandomizer
+	url = https://github.com/beauxq/zilliandomizer.git

@@ -17,10 +17,12 @@ cotm-randomizer:
 # Archipelago 0.6.x needs 3.10+; stock MiSTer only has 3.9.
 python-bundle:
 	if [ ! -x vendor/python-armhf/bin/python3.12 ]; then bash scripts/fetch-python.sh; fi
-# Build armhf wheels for compiled deps that lack a prebuilt armhf wheel
-# (PyYAML, bsdiff4, pyevermizer). Native on an armv7l host; cross-compiled via
-# Docker (linux/arm/v7) elsewhere. Skipped when the wheels are already present.
+# Build armhf wheels: compiled deps that lack a prebuilt armhf wheel (PyYAML,
+# bsdiff4, pyevermizer) -- native on an armv7l host, cross-compiled via Docker
+# (linux/arm/v7) elsewhere -- plus vendored pure-python wheels (zilliandomizer)
+# built with the host python3 on any arch. Skipped when wheels are present.
 wheels: python-bundle
+	bash scripts/build-vendored-wheels.sh
 	if [ "$(ARCH)" = "armv7l" ]; then bash scripts/build-wheels.sh; else bash scripts/build-wheels-docker.sh; fi
 randstalker:
 	cd vendor/randstalker/ && sh build_unix.sh

@@ -270,6 +270,29 @@ else
 fi
 
 # ---------------------------------------------------------------------------
+# 9b. Vendored wheels (zilliandomizer): structural check + opt-in build.
+# ---------------------------------------------------------------------------
+section "Vendored wheels (zilliandomizer)"
+if [ ! -f scripts/wheel-vendored.txt ]; then
+    skip "vendored wheels" "wheel-vendored.txt missing"
+elif ! grep -q 'zilliandomizer' scripts/wheel-vendored.txt; then
+    fail "wheel-vendored.txt lists zilliandomizer"
+elif [ ! -f vendor/zilliandomizer/src/zilliandomizer/__init__.py ]; then
+    skip "zilliandomizer submodule source" "vendor/zilliandomizer not initialized (git submodule update --init vendor/zilliandomizer)"
+else
+    pass "zilliandomizer submodule source present"
+    if [ "${TAPTO_VENDORED_WHEELS:-0}" = "1" ]; then
+        if bash scripts/build-vendored-wheels.sh >/dev/null 2>&1 && compgen -G "vendor/wheels-armhf/zilliandomizer-*.whl" >/dev/null; then
+            pass "build-vendored-wheels.sh produced zilliandomizer wheel"
+        else
+            fail "build-vendored-wheels.sh produced zilliandomizer wheel"
+        fi
+    else
+        skip "vendored wheel build" "set TAPTO_VENDORED_WHEELS=1 to enable"
+    fi
+fi
+
+# ---------------------------------------------------------------------------
 # 10. Docker cross-compile route (opt-in: TAPTO_DOCKER_WHEELS=1). Builds the
 # armhf wheels under linux/arm/v7 QEMU and checks their platform tag.
 # ---------------------------------------------------------------------------

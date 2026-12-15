@@ -63,9 +63,11 @@ archipelago_generate(){
 	# (scripts/build-wheels-docker.sh). They install from the local wheels only
 	# (--no-index), so no compiler is needed on the MiSTer and a future PyPI
 	# release cannot pull an uncompilable sdist. The remaining deps ship cp312
-	# armhf wheels or are pure-python and come from PyPI.
+	# armhf wheels or are pure-python and come from PyPI. zilliandomizer (zillion) is
+	# GitHub-only, so it is vendored (vendor/zilliandomizer) and built from source
+	# by scripts/build-vendored-wheels.sh.
 	if [ -d "$RandomizerBasedir/wheels-armhf" ]; then
-		python -m pip install --no-index --find-links "$RandomizerBasedir/wheels-armhf" PyYAML bsdiff4 pyevermizer --cache-dir=/media/fat/Scripts/randomizers/taptorandomizetmp/
+		python -m pip install --no-index --find-links "$RandomizerBasedir/wheels-armhf" PyYAML bsdiff4 pyevermizer zilliandomizer --cache-dir=/media/fat/Scripts/randomizers/taptorandomizetmp/
 		python -m pip install colorama websockets jellyfish jinja2 schema platformdirs certifi orjson typing_extensions requests "setuptools<81" --cache-dir=/media/fat/Scripts/randomizers/taptorandomizetmp/
 	else
 		python -m pip install colorama websockets PyYAML jellyfish jinja2 schema bsdiff4 platformdirs certifi orjson typing_extensions requests "setuptools<81" --cache-dir=/media/fat/Scripts/randomizers/taptorandomizetmp/

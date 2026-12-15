@@ -35,6 +35,8 @@ skips if already present), then copies every randomizer and stamps
   verifies its sha256, and flattens it into `vendor/python-armhf/`. No compilation.
 - **wheels** — builds armhf wheels for PyYAML / bsdiff4 / pyevermizer (deps with no PyPI armhf
   wheel): natively on an armv7l host, or cross-compiled via Docker elsewhere; skipped when present.
+  Also builds the vendored zilliandomizer wheel (zillion's GitHub-only dep) from source with the
+  host python3 — pure-python (py3-none-any), so no ARM host or Docker needed.
 - **dq3hf / cotm-randomizer / mbc / randstalker** — compiled natively for the host (armhf).
   randstalker needs cmake (built by `setup_build_environment.sh`).
 - **bundle-archipelago.sh** — copies the Archipelago source tree into the build and patches
@@ -57,6 +59,11 @@ The script runs `python:3.12-bullseye` (Debian glibc 2.31, matching MiSTer) unde
 emulation and verifies each wheel's platform tag. `make` picks the wheels up automatically (the
 build skips when they are already present). The "Build armhf wheels" GitHub workflow (manual
 dispatch) does the same in CI and uploads the wheels as an artifact.
+
+zilliandomizer (zillion's dependency) is GitHub-only, so it is vendored as a submodule and its
+wheel is built from source by `scripts/build-vendored-wheels.sh` using the host python3. It is
+pure-python (py3-none-any), so no ARM host or Docker is needed. Run
+`git submodule update --init vendor/zilliandomizer` first, then `make wheels` (or the script).
 
 ## Testing
 

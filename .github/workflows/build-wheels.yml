@@ -13,6 +13,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # zilliandomizer (zillion's dep) is GitHub-only; init its submodule and
+      # build its pure-python wheel from source (host python3, any arch).
+      - name: Init zilliandomizer submodule
+        run: git submodule update --init vendor/zilliandomizer
+
+      - name: Build vendored wheel
+        run: bash scripts/build-vendored-wheels.sh
+
       # build-wheels-docker.sh registers the QEMU arm binfmt itself if missing.
       - name: Build wheels
         run: bash scripts/build-wheels-docker.sh
