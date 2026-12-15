@@ -28,6 +28,8 @@ def set_host(config):
     doc["mmbn3_options"]["rom_file"] = config["mmbn3-a-yaml"]["rom_path"]
     doc["pokemon_rb_options"]["blue_rom_file"] = config["pokerb-a-yaml"]["blue_rom_path"]
     doc["pokemon_rb_options"]["red_rom_file"] = config["pokerb-a-yaml"]["red_rom_path"]
+    doc["oot_options"]["rom_file"] = config["oot-a-yaml"]["rom_path"]
+    doc["pokemon_emerald_settings"]["rom_file"] = config["pkee-a-yaml"]["rom_path"]
     doc["sm_options"]["rom_file"] = config["sm-a-yaml"]["rom_path"]
     doc["smw_options"]["rom_file"] = config["smw-a-yaml"]["rom_path"]
     doc["soe_options"]["rom_file"] = config["soe-a-yaml"]["rom_path"]

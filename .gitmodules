@@ -13,9 +13,6 @@
 [submodule "vendor/actraiser-randomizer"]
 	path = vendor/actraiser-randomizer
 	url = https://github.com/Osteoclave/actraiser-randomizer.git
-[submodule "vendor/ffr-hmsj"]
-	path = vendor/ffr-hmsj
-	url = https://github.com/hmsjayne/ffr-hmsj.git
 [submodule "vendor/GS-Randomizer"]
 	path = vendor/GS-Randomizer
 	url = https://github.com/Valyssa/GS-Randomizer.git

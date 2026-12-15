@@ -21,7 +21,7 @@ shift_old_seeds(){
                         mv "$filename" $BaseRandoDir/archive
                 done
                 cd $BaseRandoDir/archive
-                ls -1tr | head -n -$KeepSeeds | xargs -d '\n' rm -f --
+                ls -1tr | head -n -$KeepSeeds | while IFS= read -r f; do rm -f -- "$f"; done
                 cd /media/fat/Scripts
         fi
 }
@@ -87,7 +87,7 @@ bof3vv_options(){
         if (( BOF3Masters > 0 )); then
                 bof3vvoptions="{$bof3vvoptions}m"
         fi
-        if (( BOF3Itemsc > 0 )); then
+        if (( BOF3Items > 0 )); then
                 bof3vvoptions="{$bof3vvoptions}q"
         fi
         if (( BOF3Shops > 0 )); then
@@ -166,7 +166,7 @@ fft_options(){
                 fftoptions="{$fftoptions}y"
         fi        
         seed=$RANDOM
-        fftoptions="$fftoptions $FFL2RomPath $seed"
+        fftoptions="$fftoptions $FFTRomPath $seed"
         echo "$fftoptions"
 }
 cotm_options(){
@@ -181,26 +181,35 @@ cotm_options(){
         echo -n -e "skipCutscenes $COTMskipCutscenes #boolean\nskipMagicItemTutorials $COTMskipMagicItemTutorials #boolean\nnerfRocWing $COTMnerfRocWing #boolean" >> options.txt
 }
 megaman_options(){
-	    mmoptions = ""
-	    if (( MegaManWeapons == 0 )); then
-			    mmoptions = "-w $mmoptions"
-		fi
-	    if (( MegaManPalette == 0 )); then
-			    mmoptions = "-p $mmoptions"
-		fi
-	    if (( MegaManWeakness > 0 )); then
-			    mmoptions = "+weakness $mmoptions"
-		fi
-	    if (( MegaManBossDamage > 0 )); then
-			    mmoptions = "+damagetoboss $mmoptions"
-		fi
-	    if (( MegaManMusic > 0 )); then
-			    mmoptions = "+music $mmoptions"
-		fi
-	    if (( MegaManRoll > 0 )); then
-			    mmoptions = "+roll $mmoptions"
-		fi
-		mmoptions = "$mmoptions -i $MegaManRomPath -o $BaseRandoDir/current/"	
+	mmoptions=""
+	if (( MegaManWeapons == 0 )); then
+		mmoptions="$mmoptions -w"
+	fi
+	if (( MegaManPalette == 0 )); then
+		mmoptions="$mmoptions -p"
+	fi
+	if (( MegaManWeakness > 0 )); then
+		mmoptions="$mmoptions +weakness"
+	fi
+	if (( MegaManBossDamage > 0 )); then
+		mmoptions="$mmoptions +damagetoboss"
+	fi
+	if (( MegaManMusic > 0 )); then
+		mmoptions="$mmoptions +music"
+	fi
+	if (( MegaManRoll > 0 )); then
+		mmoptions="$mmoptions +roll"
+	fi
+	mmoptions="$mmoptions -i $MegaManRomPath -o $BaseRandoDir/current/MMRando.nes"
+}
+megaman(){
+	    BaseRandoDir=$BaseGameDir/$BaseNesDir/$MegaManRandoDir
+	    shift_old_seeds
+	    cd randomizers/MegamanRandomizer/Randomizer/
+	    megaman_options
+	    python MMRando.py $mmoptions
+	    cd ../../..
+	    SystemForAutolaunch="NES"
 }
 build_options_flags_sj(){
         SJOptionsString=""
@@ -250,7 +259,7 @@ ar(){
         rm ar.sfc
         cd ../../
         deactivate
-        SystemForAutoLaunch=SNES
+        SystemForAutolaunch=SNES
 }
 bof3vv(){
         BaseRandoDir=$BaseGameDir/$BasePSXDir/$BOF3RandoDir
@@ -263,7 +272,7 @@ bof3vv(){
         mv *.iso $BaseRandoDir/current/
         cd ../../
         deactivate
-        SystemForAutoLaunch=PSX
+        SystemForAutolaunch=PSX
 }
 ffl2(){
         BaseRandoDir=$BaseGameDir/$BaseGameboyDir/$FFL2RandoDir
@@ -276,7 +285,7 @@ ffl2(){
         mv *.gb $BaseRandoDir/current/
         cd ../../
         deactivate
-        SystemForAutoLaunch=GAMEBOY
+        SystemForAutolaunch=GAMEBOY
 }
 fft(){
         BaseRandoDir=$BaseGameDir/$BasePSXDir/$FFTRandoDir
@@ -289,7 +298,7 @@ fft(){
         mv *.iso $BaseRandoDir/current/
         cd ../../
         deactivate
-        SystemForAutoLaunch=PSX
+        SystemForAutolaunch=PSX
 }
 mg(){
 	    BaseRandoDir=$BaseGameDir/$BaseMSXDir/$MGRandoDir
@@ -301,18 +310,20 @@ mg(){
 	    cp random.rom $BaseRandoDir/current/$RANDOM.rom
 	    rm *.rom
 	    cd ../../
-	    SystemForAutoLaunch=MSX
+	    SystemForAutolaunch=MSX
 	    
 }
 mn64(){
-		BaseRandoDir=$BaseGameDir/$BaseN64Dir/$MN64RandoDir
+	    BaseRandoDir=$BaseGameDir/$BaseN64Dir/$MN64RandoDir
 	    shift_old_seeds
 	    cd randomizers/mn64rando/
-	    export MN64_CONFIG=/media/fat/Scripts/mn64settings.yaml
-	    python randomizer.py $MN64RomPath
+	    export MN64_CONFIG=/media/fat/Scripts/randomizers/mn64rando/mn64_settings.yaml
+	    cp "$MN64RomPath" ./mn64.z64
+	    python randomizer.py mn64.z64 "" "$RANDOM"
+	    rm mn64.z64
 	    mv *.z64 $BaseRandoDir/current
 	    cd ../../
-	    SystemForAutoLaunch=N64
+	    SystemForAutolaunch=N64
 }
 landstalker(){
 		BaseRandoDir=$BaseGameDir/$BaseGenesisDir/$LandstalkerRandoDir
@@ -320,7 +331,7 @@ landstalker(){
 	    cd randomizers/randstalker/
 	    ./randstalker --inputRom=$LandstalkerRomPath --outputRom=$BaseRandoDir/current --noPause --ingametracker --preset=presets/$LandstalkerPreset
 	    cd ../../
-	    SystemForAutoLaunch=Genesis
+	    SystemForAutolaunch=Genesis
 }
 sr(){
 	    BaseRandoDir=$BaseGameDir/$BaseSnesDir/$ShadowrunRandoDir
@@ -329,7 +340,7 @@ sr(){
 	    seed=$RANDOM
 	    python shadowrun_randomizer.py -s $seed -o "$BaseRandoDir/current/$seed.sfc" "$ShadowrunRomPath"
 	    cd ../../
-	    SystemForAutoLaunch=SNES
+	    SystemForAutolaunch=SNES
 }
 alttp-door(){
 	    BaseRandoDir=$BaseGameDir/$BaseSnesDir/$ALTTPDRandoDir
@@ -341,7 +352,7 @@ alttp-door(){
 	    python DungeonRandomizer.py --rom "$ALTTPDRomPath" --shuffle full --outputpath $BaseRandoDir/current --suppress_spoiler
 	    deactivate
 	    cd ../../
-	    SystemForAutoLaunch=SNES
+	    SystemForAutolaunch=SNES
 }
 gs(){
 	    BaseRandoDir=$BaseGameDir/$BaseGBADir/$GSRandoDir
@@ -350,12 +361,15 @@ gs(){
 	    EnvIdentifier="gs"
 	    setupPythonEnv
 	    python -m pip install hjson
-	    cp $GSRomPath ./GOLDEN_SUN_A_AGSE00.gba
-	    python randomizer.py /media/fat/Scripts/randomizers/jsons/GoldenSun.json
-	    rm GOLDEN_SUN_A_AGSE00.gba
-	    cp *.gba $BaseRandoDir/current/
+	    rm -f patched_*.gba patched_*.json
+	    cp "$GSRomPath" ./GOLDEN_SUN_A_AGSE00.gba
+	    sed "s/Seed: 42/Seed: $RANDOM/" /media/fat/Scripts/randomizers/jsons/GoldenSun.json > gs_seed.json
+	    python randomizer.py gs_seed.json
+	    rm GOLDEN_SUN_A_AGSE00.gba gs_seed.json
+	    cp patched_*.gba $BaseRandoDir/current/
+	    deactivate
 	    cd ../../
-	    SystemForAutoLaunch=GBA
+	    SystemForAutolaunch=GBA
 }
 ladx(){
 	    BaseRandoDir=$BaseGameDir/$BaseGameboyDir/$LADXRandoDir
@@ -363,7 +377,7 @@ ladx(){
 	    cd randomizers/LADXR
 	    python main.py --spoilerformat none $LADXRomPath
 	    mv *.gbc $BaseRandoDir/current
-	    SystemForAutoLaunch="GAMEBOY" 
+	    SystemForAutolaunch="GAMEBOY" 
 }
 solarjetman(){
         BaseRandoDir=$BaseGameDir/$BaseNesDir/$SolarJetmanRandoDir
@@ -551,6 +565,8 @@ call_menu(){
                loz-a "The Legend of Zelda NES (Archipelago)"
                l2-a "Lufia 2 Ancient Caves SNES (Archipelago)"
                mmbn3-a "Mega Man Battle Network 3 GBA (Archipelago)"
+               oot-a "Ocarina of Time N64 (Archipelago)"
+               pokee-a "Pokemon Emerald GBA (Archipelago)"
                pokerb-a "Pokemon Red/Blue GB (Archipelago)"
                sm-a "Super Metroid SNES (Archipelago)"
                smw-a "Super Mario World SNES (Archipelago)"
@@ -569,7 +585,10 @@ call_menu(){
                landstalker "Landstalker Genesis (Dinopony)"
                sr "Shadowrun SNES (Osteoclave)"
                alttp-door "A Link To The Past Door Randomizer SNES (aerinon)"
-               ladx "Link's Awakening DX (daid)")
+               ladx "Link's Awakening DX (daid)"
+               gs "Golden Sun GBA (Valyssa)"
+               mn64 "Mystical Ninja N64 (Abyssonym, slow ~1hr)"
+               megaman "Mega Man NES (avvie)")
 
         choice=$(dialog --title "TapToRandomize Launcher" \
                          --menu "Select a randomizer to launch" 50 90 999 "${items[@]}" \
@@ -583,9 +602,8 @@ call_menu(){
                 loz-a) loz-a ;;     
                 l2-a) l2-a ;;
                 mmbn3-a) mmbn3-a ;;
-#        Commented out as it doesn't currently run on MiSTer; left for future fix
-#                oot-a) oot-a ;;
-#                pokee-a) pokee-a ;;
+                oot-a) oot-a ;;
+                pokee-a) pokee-a ;;
                 pokerb-a) pokerb-a ;;    
                 smw-a) smw-a ;;
                 smz3-a) smz3-a ;;
@@ -605,7 +623,9 @@ call_menu(){
                 sr) sr ;;
                 alttp-door) alttp-door ;;
                 ladx) ladx ;;
-#                gs) gs ;;
+                gs) gs ;;
+                mn64) mn64 ;;
+                megaman) megaman ;;
                 *) clear
                 exit 0 ;;
         esac
@@ -622,9 +642,8 @@ case $1 in
         loz-a) loz-a ;;
         l2-a) l2-a ;;
         mmbn3-a) mmbn3-a ;;
-#        Commented out as it doesn't currently run on MiSTer; left for future fix
-#        oot-a) oot-a ;;
-#        pokee-a) pokee-a ;;
+        oot-a) oot-a ;;
+        pokee-a) pokee-a ;;
         pokerb-a) pokerb-a ;;    
         smw-a) smw-a ;;
         smz3-a) smz3-a ;;
@@ -640,14 +659,13 @@ case $1 in
         ffl2) ffl2 ;;
         fft) fft ;;
         mg) mg ;;
-#commented out because, although it technically works, it takes a LITERAL hour.
-#        mn64) mn64 ;;
+        mn64) mn64 ;;
         landstalker) landstalker ;;
         sr) sr ;;
         alttp-door) alttp-door ;;
-#commented out because underlying randomizer doesn't function on default seed; may fix it for them.'
-#        gs) gs ;;
+        gs) gs ;;
         ladx) ladx ;;
+        megaman) megaman ;;
         *) call_menu ;;
         #No valid argument entered, start up the menu if we can
 esac
