@@ -1,19 +1,29 @@
 #!/bin/bash
-sudo echo 'deb-src http://raspbian.raspberrypi.org/raspbian/ bullseye main contrib non-free rpi' >> /etc/apt/sources.list
+#
+# Build-environment setup for TapToRandomize on a 32-bit ARM (armhf) host.
+#
+# As of 0.4.0, Python is NOT built here. The build bundles a prebuilt armhf
+# CPython 3.12 (fetched + sha256-verified by scripts/fetch-python.sh via
+# `make python-bundle`), so the old pyenv / Python-from-source step is gone.
+# The only from-source native build that needs extra tooling is randstalker,
+# which requires cmake.
+#
+# Run as: sudo bash ./setup_build_environment.sh
+set -euo pipefail
+
+# cmake build deps for randstalker.
+echo 'deb-src http://raspbian.raspberrypi.org/raspbian/ bullseye main contrib non-free rpi' | sudo tee -a /etc/apt/sources.list
 sudo apt update && sudo apt build-dep cmake -y
-sudo apt install libssl-dev -y
-mkdir build-deps-tmp
+sudo apt install -y libssl-dev
+
+# Build cmake from source (randstalker needs a recent cmake).
+mkdir -p build-deps-tmp
 cd build-deps-tmp
 wget https://github.com/Kitware/CMake/releases/download/v3.30.2/cmake-3.30.2.tar.gz
 tar -xvzf cmake-3.30.2.tar.gz
 cd cmake-3.30.2
 ./bootstrap --no-debugger && gmake && sudo gmake install
-sudo apt install -y make build-essential libssl-dev zlib1g-dev libbz2-dev libreadline-dev libsqlite3-dev wget curl llvm libncurses5-dev libncursesw5-dev xz-utils tk-dev libffi-dev liblzma-dev python3-openssl git
-curl https://pyenv.run | bash
-echo 'export PYENV_ROOT="$HOME/.pyenv"
-[[ -d $PYENV_ROOT/bin ]] && export PATH="$PYENV_ROOT/bin:$PATH"
-eval "$(pyenv init -)"' >> ~/.profile
-. ~/.profile
-pyenv install 3.9.6
 cd ..
-pyenv local 3.9.6
+
+# No pyenv / Python install: the bundled armhf CPython 3.12 is fetched by the
+# Makefile's python-bundle target instead.

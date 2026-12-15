@@ -51,3 +51,7 @@ clean:
 	cd vendor/cotm-randomizer/Program && make clean
 	rm -f vendor/mbc/mbc
 	rm -Rf build
+
+# Run the test suite (architecture-independent checks; see tests/run.sh).
+test:
+	bash tests/run.sh

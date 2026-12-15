@@ -1,0 +1,26 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    name: Run test suite
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install shellcheck
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y shellcheck
+
+      # Init only the Archipelago submodule so the bundle / py_compile checks
+      # run; the rest of the suite skips gracefully when inputs are absent.
+      - name: Init Archipelago submodule
+        run: git submodule update --init --depth 1 vendor/ArchipelagoMiSTer
+
+      - name: Run test suite
+        run: bash tests/run.sh
