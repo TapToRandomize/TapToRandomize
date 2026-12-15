@@ -112,6 +112,37 @@ bof3vv_options(){
         bof3vvoptions="$bof3vvoptions $BOF3RomPath $seed"
         echo "$bof3vvoptions"
 }
+bof2_options(){
+        bof2flags=''
+        if (( BOF2Fusions > 0 )); then
+                bof2flags="${bof2flags}f"
+        fi
+        if (( BOF2Treasure > 0 )); then
+                bof2flags="${bof2flags}t"
+        fi
+        if (( BOF2Monsters > 0 )); then
+                bof2flags="${bof2flags}m"
+        fi
+        if (( BOF2MonsterNames > 0 )); then
+                bof2flags="${bof2flags}n"
+        fi
+        if (( BOF2Shops > 0 )); then
+                bof2flags="${bof2flags}p"
+        fi
+        if (( BOF2Items > 0 )); then
+                bof2flags="${bof2flags}q"
+        fi
+        if (( BOF2Stats > 0 )); then
+                bof2flags="${bof2flags}c"
+        fi
+        if (( BOF2Spells > 0 )); then
+                bof2flags="${bof2flags}s"
+        fi
+        if (( BOF2Cooking > 0 )); then
+                bof2flags="${bof2flags}w"
+        fi
+        echo "$bof2flags"
+}
 ffl2_options(){
 	    ffl2options='-'
         if (( FFL2Evolutions > 0 )); then
@@ -403,6 +434,18 @@ solarjetman(){
         mv *.nes "$BaseRandoDir/current"
         SystemForAutolaunch="NES"
 }
+bof2(){
+        BaseRandoDir=$BaseGameDir/$BaseSnesDir/$BOF2RandoDir
+        shift_old_seeds
+        cd randomizers/painsong/
+        bof2_options
+        cp "$BOF2RomPath" ./bof2.sfc
+        "$PY" randomizer.py bof2.sfc "$bof2flags" "$RANDOM"
+        rm bof2.sfc
+        mv bof2.*.sfc "$BaseRandoDir/current/"
+        cd ../../
+        SystemForAutolaunch=SNES
+}
 alttp-a(){
         BaseRandoDir=$BaseGameDir/$BaseSnesDir/$ALTTPRandoDir
         shift_old_seeds
@@ -608,6 +651,7 @@ call_menu(){
                cotm "Circle of the Moon (calm-palm)"
                ar "Actraiser Randomizer (Osteoclave)"
                bof3vv "Breath of Fire 3 PSX (Abyssonym)"
+               bof2 "Breath of Fire II SNES (Painsong)"
                ffl2 "Final Fantasy Legend 2 GB (Abyssonym)"
                fft "Final Fantasy Tactics PSX (Abyssonym)"
                mg "Metal Gear MSX (Wijnen)"
@@ -658,6 +702,7 @@ call_menu(){
                 cotm) cotm ;;
                 ar) ar ;;
                 bof3vv) bof3vv ;;
+                bof2) bof2 ;;
                 ffl2) ffl2 ;;
                 fft) fft ;;
                 mg) mg ;;
@@ -698,6 +743,7 @@ case $1 in
         cotm) cotm ;;
         ar) ar ;;
         bof3vv) bof3vv ;;
+        bof2) bof2 ;;
         ffl2) ffl2 ;;
         fft) fft ;;
         mg) mg ;;

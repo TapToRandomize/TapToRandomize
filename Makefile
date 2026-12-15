@@ -35,6 +35,7 @@ taptorandomize:
 	cp -R vendor/MegamanRandomizer build/TapToRandomize/randomizers/
 	cp -R vendor/mg-random build/TapToRandomize/randomizers/
 	cp -R vendor/mn64rando build/TapToRandomize/randomizers/
+	cp -R vendor/painsong build/TapToRandomize/randomizers/
 	cp -R vendor/randstalker/build/ build/TapToRandomize/randomizers/
 	mv build/TapToRandomize/randomizers/build build/TapToRandomize/randomizers/randstalker
 	cp -R vendor/shadowrun-randomizer build/TapToRandomize/randomizers/

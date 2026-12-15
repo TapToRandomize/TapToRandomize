@@ -275,6 +275,22 @@ rom_base_path="$BaseGameDir/$BaseN64Dir/"
 locate_rom
 echo "MN64RomPath=$found_rom_path" >> randomizerlauncher.ini
 found_rom_path=""
+echo "BOF2Fusions=1" >> randomizerlauncher.ini
+echo "BOF2Treasure=1" >> randomizerlauncher.ini
+echo "BOF2Monsters=1" >> randomizerlauncher.ini
+echo "BOF2MonsterNames=1" >> randomizerlauncher.ini
+echo "BOF2Shops=1" >> randomizerlauncher.ini
+echo "BOF2Items=1" >> randomizerlauncher.ini
+echo "BOF2Stats=1" >> randomizerlauncher.ini
+echo "BOF2Spells=1" >> randomizerlauncher.ini
+echo "BOF2Cooking=1" >> randomizerlauncher.ini
+echo "BOF2RandoDir=BOF2Rando" >> randomizerlauncher.ini
+rom_hash=""
+rom_filename_pattern="*[Bb]reath*[Oo]f*[Ff]ire*.sfc"
+rom_base_path="$BaseGameDir/$BaseSnesDir/"
+locate_rom
+echo "BOF2RomPath=$found_rom_path" >> randomizerlauncher.ini
+found_rom_path=""
 echo "[basedirs]" >> randomizerlauncheryaml.ini
 echo "HostYamlPath=/media/fat/Scripts/randomizers/yamls/host.yaml" >> randomizerlauncheryaml.ini
 echo "TmpDir=/media/fat/Scripts/randomizers/taptorandomizetmp/" >> randomizerlauncheryaml.ini

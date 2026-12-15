@@ -1,2 +1,4 @@
 TapToRandomize*.zip
 *.geany
+__pycache__/
+*.pyc
