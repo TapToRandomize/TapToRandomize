@@ -126,7 +126,7 @@ wb3 (Genesis Wonder Boy in Monster World)
 
 dw (PSX Digimon World)
 
-Version: 0.3.0
+Version: 0.4.0
 Author: akerasi (Allen Tipper)
 
 CHANGELOG:
