@@ -12,9 +12,17 @@ then
         source <(grep "=" "$INI_PATH"|tr -d '\r')
 fi
 
-# Resolve a Python interpreter once. Stock MiSTer guarantees python3 (3.9.x),
-# not a bare "python". Fail fast if neither is present.
-PY="$(command -v python3 || command -v python || true)"
+# Resolve a Python interpreter once. Prefer the bundled aarch64 CPython 3.12
+# (shipped to run Archipelago from source; Archipelago 0.6.x needs 3.10+ while
+# stock MiSTer only has 3.9). Fall back to the stock interpreter when it is
+# absent. Stock MiSTer guarantees python3 (3.9.x), not a bare "python". Fail
+# fast if neither is present.
+BUNDLED_PY="${RandomizerBasedir:-/media/fat/Scripts/randomizers}/python-aarch64/bin/python3.12"
+if [ -x "$BUNDLED_PY" ]; then
+    PY="$BUNDLED_PY"
+else
+    PY="$(command -v python3 || command -v python || true)"
+fi
 if [ -z "$PY" ]; then
     echo "ERROR: No Python interpreter found (need python3 or python)." >&2
     exit 1
@@ -40,20 +48,32 @@ shift_old_seeds(){
 archipelago_generate(){
         EnvIdentifier='ap'
 	setupPythonEnv
-	python -m pip install pyyaml --cache-dir=/media/fat/Scripts/randomizers/taptorandomizetmp/
+	# Pre-install the headless Archipelago dependency set into the venv: the
+	# project's requirements.txt minus kivy/cython/cymem (GUI/build-only, no
+	# aarch64 wheels on stock MiSTer), plus two the stock list omits:
+	#   - requests: the sm (Super Metroid) world imports it at load time.
+	#   - setuptools<81: the pokee (Pokemon Emerald) world imports pkg_resources,
+	#     which setuptools 81+ no longer ships.
+	# ModuleUpdate is patched at build time to skip auto-install
+	# (scripts/bundle-archipelago.sh), so this pre-install is the sole
+	# dependency mechanism.
+	python -m pip install colorama websockets PyYAML jellyfish jinja2 schema bsdiff4 platformdirs certifi orjson typing_extensions requests "setuptools<81" --cache-dir=/media/fat/Scripts/randomizers/taptorandomizetmp/
 	python $RandomizerBasedir/yamlupdater.py
         if [[ -z ${TmpDir} ]]; then
                 echo "TmpDir variable does not exist; if TmpDir is not set, this cannot run."
                 return 1
         else
-                mkdir -p $TmpDir
-                rm -f $TmpDir/*
-                cp $BaseYamlDir/host.yaml $ArchipelagoDir/
-                $ArchipelagoDir/ArchipelagoGenerate --player_files_path $ArchipelagoPlayerDir
-                unzip $TmpDir/*.zip -d $TmpDir/
-                $ArchipelagoDir/ArchipelagoPatch $TmpDir/AP_*P1*.ap*
-                cp $TmpDir/AP*$ArchipelagoFileEnding $BaseRandoDir/current
-                rm -f $TmpDir/*
+                mkdir -p "$TmpDir"
+                rm -f "$TmpDir"/*
+                cp "$BaseYamlDir/host.yaml" "$ArchipelagoDir/"
+                # Run Generate/Patch from source with the venv interpreter (built
+                # from the bundled Python). The zip output path comes from
+                # host.yaml (yamlupdater sets it to TmpDir).
+                python "$ArchipelagoDir/Generate.py" --player_files_path "$ArchipelagoPlayerDir"
+                unzip "$TmpDir"/*.zip -d "$TmpDir/"
+                python "$ArchipelagoDir/Patch.py" "$TmpDir"/AP_*P1*.ap*
+                cp "$TmpDir"/AP*$ArchipelagoFileEnding "$BaseRandoDir/current"
+                rm -f "$TmpDir"/*
         fi
 }
 actraiser_optionstring(){

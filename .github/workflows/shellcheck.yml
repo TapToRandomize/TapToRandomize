@@ -22,10 +22,10 @@ jobs:
       # inherent to this launcher's design and not actionable per-line.
       - name: Shellcheck (error severity)
         run: |
-          shellcheck -S error randomizerlauncher.sh randomizerlaunchersetup.sh
+          shellcheck -S error randomizerlauncher.sh randomizerlaunchersetup.sh scripts/*.sh
 
       # Report (but do not fail on) lower-severity findings for visibility.
       - name: Shellcheck (warnings, informational)
         continue-on-error: true
         run: |
-          shellcheck -S warning randomizerlauncher.sh randomizerlaunchersetup.sh
+          shellcheck -S warning randomizerlauncher.sh randomizerlaunchersetup.sh scripts/*.sh

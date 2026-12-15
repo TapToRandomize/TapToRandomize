@@ -36,6 +36,8 @@ A default ini file is included as an example, in case you want to look; it's the
 
 Each Archipelago-based randomizer (these have an appended -a at the end of their short names) uses a yaml file, located in yamls, for some of its configs. There is a rewriter for these files, with a config file at randomizerlauncheryamls.ini, which is a Windows-style ini file rather than a flat Unix one. Sections do matter when editing it. What's in the .ini file will overwrite whatever is in the yamls. The utomated setup should handle this file as well. I don't recommend editing the .yaml files directly as the .ini will overwrite them, but if you want to, comment out the sections in the ini. Also don't forget to edit host.yaml if you're doing this; the .ini file takes care of that quietly for you, currently.
 
+Archipelago runtime: the Archipelago-based randomizers run on a bundled aarch64 CPython 3.12 (shipped under the randomizers directory as python-aarch64/) instead of MiSTer's stock Python 3.9, because recent Archipelago requires Python 3.10+. The launcher prefers this bundled interpreter whenever it is present. Archipelago itself ships as source (Generate.py / Patch.py) and is executed with that interpreter; its headless dependencies are preinstalled into a per-run virtualenv, so no compiler is needed on the MiSTer for games whose dependencies ship aarch64 wheels. Of the 17 launcher Archipelago games, 15 load and run. Two fail: soe (pyevermizer) and zillion (zilliandomizer) depend on compiled packages with no aarch64 wheel, and the MiSTer has no compiler, so they would need a modernized image or an on-device build. alttp loads but degrades - its compiled deps (maseya-z3pr/xxtea) are unavailable, so palette randomization and XXTEA ROM patching are skipped. The launcher also preinstalls two deps the stock requirements.txt omits: requests (the sm world imports it at load) and "setuptools<81" (the pokee world imports pkg_resources, which setuptools 81+ no longer ships).
+
 Weird config note: for Zillion specifically, your ROM MUST be named as Zillion (UE) [!].sms . It can live in any directory, but the filename MUST match that exactly. This is inherited from Archipelago, which inherited it from zilliandomizer, so nothing I can do to change it unless I want to fix it in zilliandomizer, and that's likely beyond my scope... for now. No other randomizers currently have a restriction like this.
 
 This is EARLY Beta at this point; it should progress as things go.
@@ -128,6 +130,8 @@ Version: 0.3.0
 Author: akerasi (Allen Tipper)
 
 CHANGELOG:
+0.4.0: Bundled aarch64 CPython 3.12 so Archipelago runs on MiSTer (stock Python is 3.9, but recent Archipelago needs 3.10+); Archipelago now ships as source and runs with the bundled interpreter, with its headless dependencies preinstalled per run. Added the standalone randomizers bof2, wb3, and dw. Hardened the launcher and build (Python resolution, quoting, TTY-aware menu, version from git tags, shellcheck CI).
+
 0.3.0: requirement removed: CS Degree. Now automatically builds your ini, detecting and finding ROMs you have, on first run. Takes a long time, but makes things Just Work. Also packaged for normal MiSTer updater scripts to download, and fixed a few bugs (used to have filepaths that'd make it not work, now tolerant of any filenames/paths).
 
 0.2.2: The Great Archipelago Rename, and added many new randomizers that were easy to integrate. Also bugfixes.

@@ -5,26 +5,28 @@ ifeq ($(VERSION),)
 VERSION := dev
 endif
 
-all: dq3hf cotm-randomizer archipelago-mister mbc randstalker taptorandomize
+all: dq3hf cotm-randomizer python-bundle mbc randstalker taptorandomize
 
 dq3hf:
 	cd vendor/dq3hf && make
 cotm-randomizer:
 	cd vendor/cotm-randomizer/Program && make
-archipelago-mister:
-	cd vendor/ArchipelagoMiSTer/ && python -m venv .venv && . .venv/bin/activate && python setup.py build -y
+# Fetch the bundled aarch64 CPython (3.12) used to run Archipelago from source.
+# Archipelago 0.6.x needs 3.10+; stock MiSTer only has 3.9.
+python-bundle:
+	if [ ! -x vendor/python-aarch64/bin/python3.12 ]; then bash scripts/fetch-python.sh; fi
 randstalker:
 	cd vendor/randstalker/ && sh build_unix.sh
 mbc:
 	cd vendor/mbc && cc -static -o mbc mbc.c
-taptorandomize:
+taptorandomize: python-bundle
 	mkdir -p build/TapToRandomize && cp randomizerlauncher* build/TapToRandomize/
 	mkdir -p build/TapToRandomize/randomizers/
 	cp -R randomizers/* build/TapToRandomize/randomizers/
 	cp -R vendor/dq3hf build/TapToRandomize/randomizers/
 	cp -R vendor/cotm-randomizer build/TapToRandomize/randomizers/
-	cp -R vendor/ArchipelagoMiSTer/build/exe.* build/TapToRandomize/randomizers/
-	mv build/TapToRandomize/randomizers/exe.* build/TapToRandomize/randomizers/archipelago-0.5.0-MiSTerFPGA
+	bash scripts/bundle-archipelago.sh vendor/ArchipelagoMiSTer build/TapToRandomize/randomizers/archipelago-0.5.0-MiSTerFPGA
+	cp -R vendor/python-aarch64 build/TapToRandomize/randomizers/python-aarch64
 	cp -R vendor/actraiser-randomizer build/TapToRandomize/randomizers/
 	cp -R vendor/ALttPDoorRandomizer build/TapToRandomize/randomizers/
 	cp -R vendor/bof3_vast_violence build/TapToRandomize/randomizers/
@@ -47,6 +49,5 @@ taptorandomize:
 clean:
 	cd vendor/dq3hf && make clean
 	cd vendor/cotm-randomizer/Program && make clean
-	rm -Rf vendor/ArchipelagoMiSTer/build
 	rm -f vendor/mbc/mbc
 	rm -Rf build

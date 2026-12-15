@@ -2,3 +2,5 @@ TapToRandomize*.zip
 *.geany
 __pycache__/
 *.pyc
+vendor/python-aarch64/
+
