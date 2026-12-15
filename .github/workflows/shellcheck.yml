@@ -1,0 +1,31 @@
+name: Shellcheck
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  shellcheck:
+    name: Lint shell scripts
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install shellcheck
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y shellcheck
+
+      # Fail only on error-severity findings (structural bugs). The bulk of
+      # warnings are SC2154 (variables supplied by the sourced .ini), which is
+      # inherent to this launcher's design and not actionable per-line.
+      - name: Shellcheck (error severity)
+        run: |
+          shellcheck -S error randomizerlauncher.sh randomizerlaunchersetup.sh
+
+      # Report (but do not fail on) lower-severity findings for visibility.
+      - name: Shellcheck (warnings, informational)
+        continue-on-error: true
+        run: |
+          shellcheck -S warning randomizerlauncher.sh randomizerlaunchersetup.sh

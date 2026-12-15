@@ -3,24 +3,36 @@
 
 #Handle ini file
 INI_PATH=/media/fat/Scripts/randomizerlauncher.ini
-if [ ! -f $INI_PATH ]
+if [ ! -f "$INI_PATH" ]
 then
     randomizerlaunchersetup.sh
 fi
-if [ -f $INI_PATH ]
+if [ -f "$INI_PATH" ]
 then
-        source <(grep = $INI_PATH|tr -d '\r')
+        source <(grep "=" "$INI_PATH"|tr -d '\r')
 fi
 
+# Resolve a Python interpreter once. Stock MiSTer guarantees python3 (3.9.x),
+# not a bare "python". Fail fast if neither is present.
+PY="$(command -v python3 || command -v python || true)"
+if [ -z "$PY" ]; then
+    echo "ERROR: No Python interpreter found (need python3 or python)." >&2
+    exit 1
+fi
+
+# Anchor to the install directory so relative "cd randomizers/..." paths work
+# regardless of where the launcher was invoked from.
+cd /media/fat/Scripts 2>/dev/null || cd "$(dirname "$0")" 2>/dev/null || true
+
 shift_old_seeds(){
-        mkdir -p $BaseRandoDir/current
-        mkdir -p $BaseRandoDir/archive
-        SeedInCurrent=$(ls -1 $BaseRandoDir/current | wc -l)
+        mkdir -p "$BaseRandoDir/current"
+        mkdir -p "$BaseRandoDir/archive"
+        SeedInCurrent=$(ls -1 "$BaseRandoDir/current" | wc -l)
         if (( SeedInCurrent > 0 )); then
                 for filename in $BaseRandoDir/current/*; do
-                        mv "$filename" $BaseRandoDir/archive
+                        mv "$filename" "$BaseRandoDir/archive"
                 done
-                cd $BaseRandoDir/archive
+                cd "$BaseRandoDir/archive"
                 ls -1tr | head -n -$KeepSeeds | while IFS= read -r f; do rm -f -- "$f"; done
                 cd /media/fat/Scripts
         fi
@@ -28,7 +40,7 @@ shift_old_seeds(){
 archipelago_generate(){
         EnvIdentifier='ap'
 	setupPythonEnv
-	python -m pip install pyyaml
+	python -m pip install pyyaml --cache-dir=/media/fat/Scripts/randomizers/taptorandomizetmp/
 	python $RandomizerBasedir/yamlupdater.py
         if [[ -z ${TmpDir} ]]; then
                 echo "TmpDir variable does not exist; if TmpDir is not set, this cannot run."
@@ -207,7 +219,7 @@ megaman(){
 	    shift_old_seeds
 	    cd randomizers/MegamanRandomizer/Randomizer/
 	    megaman_options
-	    python MMRando.py $mmoptions
+	    "$PY" MMRando.py $mmoptions
 	    cd ../../..
 	    SystemForAutolaunch="NES"
 }
@@ -233,15 +245,15 @@ build_options_flags_sj(){
         if [ "$SolarJetmanSeed" -gt 0 ]; then
                 SJOptionsString="--seed $SolarJetmanSeed $SJOptionsString"
         fi
-        if [ "$SolarJetmanMode" == "normal" -o $SolarJetmanMode == "reckless" -o $SolarJetmanMode == "goldhunt" ] ; then
+        if [ "$SolarJetmanMode" == "normal" ] || [ "$SolarJetmanMode" == "reckless" ] || [ "$SolarJetmanMode" == "goldhunt" ] ; then
                 SJOptionsString="--mode $SolarJetmanMode $SJOptionsString"
         fi
         echo "$SJOptionsString"
 }
 setupPythonEnv(){
-        python -m ensurepip
+        "$PY" -m ensurepip
         if [ ! -e .venv$EnvIdentifier/bin/activate ]; then
-            python -m venv .venv$EnvIdentifier
+            "$PY" -m venv .venv$EnvIdentifier
         fi
         . .venv$EnvIdentifier/bin/activate
 }
@@ -306,7 +318,7 @@ mg(){
 	    EnvIdentifier="mg"
 	    cd randomizers/mg-random/
 	    cp $MGRomPath ./
-	    python server2.py
+	    "$PY" server2.py
 	    cp random.rom $BaseRandoDir/current/$RANDOM.rom
 	    rm *.rom
 	    cd ../../
@@ -319,7 +331,7 @@ mn64(){
 	    cd randomizers/mn64rando/
 	    export MN64_CONFIG=/media/fat/Scripts/randomizers/mn64rando/mn64_settings.yaml
 	    cp "$MN64RomPath" ./mn64.z64
-	    python randomizer.py mn64.z64 "" "$RANDOM"
+	    "$PY" randomizer.py mn64.z64 "" "$RANDOM"
 	    rm mn64.z64
 	    mv *.z64 $BaseRandoDir/current
 	    cd ../../
@@ -338,7 +350,7 @@ sr(){
 	    shift_old_seeds
 	    cd randomizers/shadowrun-randomizer
 	    seed=$RANDOM
-	    python shadowrun_randomizer.py -s $seed -o "$BaseRandoDir/current/$seed.sfc" "$ShadowrunRomPath"
+	    "$PY" shadowrun_randomizer.py -s $seed -o "$BaseRandoDir/current/$seed.sfc" "$ShadowrunRomPath"
 	    cd ../../
 	    SystemForAutolaunch=SNES
 }
@@ -360,7 +372,7 @@ gs(){
 	    cd randomizers/GS-Randomizer
 	    EnvIdentifier="gs"
 	    setupPythonEnv
-	    python -m pip install hjson
+	    python -m pip install hjson --cache-dir=/media/fat/Scripts/randomizers/taptorandomizetmp/
 	    rm -f patched_*.gba patched_*.json
 	    cp "$GSRomPath" ./GOLDEN_SUN_A_AGSE00.gba
 	    sed "s/Seed: 42/Seed: $RANDOM/" /media/fat/Scripts/randomizers/jsons/GoldenSun.json > gs_seed.json
@@ -375,7 +387,7 @@ ladx(){
 	    BaseRandoDir=$BaseGameDir/$BaseGameboyDir/$LADXRandoDir
 	    shift_old_seeds
 	    cd randomizers/LADXR
-	    python main.py --spoilerformat none $LADXRomPath
+	    "$PY" main.py --spoilerformat none "$LADXRomPath"
 	    mv *.gbc $BaseRandoDir/current
 	    SystemForAutolaunch="GAMEBOY" 
 }
@@ -384,7 +396,7 @@ solarjetman(){
         shift_old_seeds
         EnvIdentifier="sj"
         setupPythonEnv
-        python -m pip install sj-rando
+        python -m pip install sj-rando --cache-dir=/media/fat/Scripts/randomizers/taptorandomizetmp/
         build_options_flags_sj
         sj-rando $SJOptionsString --rompath "${SolarJetmanRom}"
         deactivate
@@ -533,7 +545,7 @@ dq3(){
         mkdir -p $RandomizerBasedir/dq3hf/dev/
         echo "$DQ3RomPath" > $RandomizerBasedir/dq3hf/dev/path.txt
         cd $RandomizerBasedir/dq3hf
-        python $RandomizerBasedir/dq3hf/randomizer.py
+        "$PY" $RandomizerBasedir/dq3hf/randomizer.py
         cp $DQ3RomPath $BaseRandoDir/current/$RANDOM.sfc
         files=($BaseRandoDir/current/*.sfc)
         $RandomizerBasedir/dq3hf/asar/asar --fix-checksum=off --no-title-check "$RandomizerBasedir/dq3hf/asar/patch.asm" "${files[0]}"
@@ -555,6 +567,23 @@ cotm(){
         cd /media/fat/Scripts
         SystemForAutolaunch="GBA"
 }
+plain_menu(){
+        local tags=("$@")
+        local n=0 i input idx
+        for ((i=0; i<${#tags[@]}; i+=2)); do
+                n=$((n+1))
+                echo "$n) ${tags[i+1]}  [${tags[i]}]"
+        done
+        printf "Select [1-%d]: " "$n"
+        read -r input || true
+        if [[ "$input" =~ ^[0-9]+$ ]] && [ "$input" -ge 1 ] && [ "$input" -le "$n" ]; then
+                idx=$(( (input-1)*2 ))
+                choice="${tags[$idx]}"
+        else
+                choice=""
+        fi
+}
+
 call_menu(){
 
         items=(solarjetman "Solar Jetman NES (akerasi)"
@@ -590,9 +619,22 @@ call_menu(){
                mn64 "Mystical Ninja N64 (Abyssonym, slow ~1hr)"
                megaman "Mega Man NES (avvie)")
 
-        choice=$(dialog --title "TapToRandomize Launcher" \
-                         --menu "Select a randomizer to launch" 50 90 999 "${items[@]}" \
-                         2>&1 >/dev/tty2)
+        if [ -n "$SSH_CONNECTION" ] || [ -n "$SSH_TTY" ]; then
+                # Over SSH: draw the dialog on the SSH terminal itself.
+                if [ -t 0 ] && [ -t 1 ]; then
+                        choice=$(dialog --title "TapToRandomize Launcher" \
+                                         --menu "Select a randomizer to launch" 50 90 999 "${items[@]}")
+                else
+                        plain_menu "${items[@]}"
+                fi
+        elif [ -w /dev/tty2 ]; then
+                # Local console: original behaviour (draw on tty2).
+                choice=$(dialog --title "TapToRandomize Launcher" \
+                                 --menu "Select a randomizer to launch" 50 90 999 "${items[@]}" \
+                                 2>&1 >/dev/tty2)
+        else
+                plain_menu "${items[@]}"
+        fi
         case $choice in
                 solarjetman) solarjetman ;; 
                 alttp-a) alttp-a ;; 
@@ -672,6 +714,6 @@ esac
 if [ "$2" == "autoload" ]; then
         autoload=1
 fi
-if [ $autoload ]; then
-        $RandomizerBasedir/mbc load_rom $SystemForAutolaunch $BaseRandoDir/current/*
+if [ -n "${autoload:-}" ]; then
+        "$RandomizerBasedir/mbc" load_rom "$SystemForAutolaunch" $BaseRandoDir/current/*
 fi

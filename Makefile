@@ -1,3 +1,10 @@
+# Zip version is derived from the most recent git tag (TapToRandomizevX.Y.Z),
+# falling back to "dev" when no tag is reachable.
+VERSION := $(shell git describe --tags --abbrev=0 2>/dev/null | sed 's/^TapToRandomizev//')
+ifeq ($(VERSION),)
+VERSION := dev
+endif
+
 all: dq3hf cotm-randomizer archipelago-mister mbc randstalker taptorandomize
 
 dq3hf:
@@ -33,7 +40,7 @@ taptorandomize:
 	cp -R vendor/shadowrun-randomizer build/TapToRandomize/randomizers/
 	cp vendor/mbc/mbc build/TapToRandomize/randomizers/
 	mv build/TapToRandomize build/Scripts
-	cd build && zip -r TapToRandomize-0.3.0.zip Scripts/
+	cd build && zip -r TapToRandomize-$(VERSION).zip Scripts/
 clean:
 	cd vendor/dq3hf && make clean
 	cd vendor/cotm-randomizer/Program && make clean
