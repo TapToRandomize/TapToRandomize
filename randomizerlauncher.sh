@@ -12,12 +12,12 @@ then
         source <(grep "=" "$INI_PATH"|tr -d '\r')
 fi
 
-# Resolve a Python interpreter once. Prefer the bundled aarch64 CPython 3.12
+# Resolve a Python interpreter once. Prefer the bundled armhf CPython 3.12
 # (shipped to run Archipelago from source; Archipelago 0.6.x needs 3.10+ while
 # stock MiSTer only has 3.9). Fall back to the stock interpreter when it is
 # absent. Stock MiSTer guarantees python3 (3.9.x), not a bare "python". Fail
 # fast if neither is present.
-BUNDLED_PY="${RandomizerBasedir:-/media/fat/Scripts/randomizers}/python-aarch64/bin/python3.12"
+BUNDLED_PY="${RandomizerBasedir:-/media/fat/Scripts/randomizers}/python-armhf/bin/python3.12"
 if [ -x "$BUNDLED_PY" ]; then
     PY="$BUNDLED_PY"
 else
@@ -50,7 +50,7 @@ archipelago_generate(){
 	setupPythonEnv
 	# Pre-install the headless Archipelago dependency set into the venv: the
 	# project's requirements.txt minus kivy/cython/cymem (GUI/build-only, no
-	# aarch64 wheels on stock MiSTer), plus two the stock list omits:
+	# armhf wheels on stock MiSTer), plus two the stock list omits:
 	#   - requests: the sm (Super Metroid) world imports it at load time.
 	#   - setuptools<81: the pokee (Pokemon Emerald) world imports pkg_resources,
 	#     which setuptools 81+ no longer ships.

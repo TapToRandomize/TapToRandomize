@@ -6,11 +6,11 @@
 #
 # Why source execution: a bundled CPython only matters when we run Generate.py /
 # Patch.py from source (a cx_Freeze binary bundles its own interpreter). We ship
-# the source plus the bundled aarch64 Python and invoke the entry points with it.
+# the source plus the bundled armhf Python and invoke the entry points with it.
 #
 # Why patch ModuleUpdate: with source execution, ModuleUpdate.update() runs and,
 # for any unsatisfied requirement, calls input() -- which hangs automated runs.
-# It also chases GUI/build-only deps (kivy, cymem, cython) that have no aarch64
+# It also chases GUI/build-only deps (kivy, cymem, cython) that have no armhf
 # wheels on stock MiSTer. The launcher pre-installs the headless dependency set
 # into a venv, so we force ModuleUpdate to skip and rely on that pre-install.
 

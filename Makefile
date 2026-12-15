@@ -11,10 +11,10 @@ dq3hf:
 	cd vendor/dq3hf && make
 cotm-randomizer:
 	cd vendor/cotm-randomizer/Program && make
-# Fetch the bundled aarch64 CPython (3.12) used to run Archipelago from source.
+# Fetch the bundled armhf CPython (3.12) used to run Archipelago from source.
 # Archipelago 0.6.x needs 3.10+; stock MiSTer only has 3.9.
 python-bundle:
-	if [ ! -x vendor/python-aarch64/bin/python3.12 ]; then bash scripts/fetch-python.sh; fi
+	if [ ! -x vendor/python-armhf/bin/python3.12 ]; then bash scripts/fetch-python.sh; fi
 randstalker:
 	cd vendor/randstalker/ && sh build_unix.sh
 mbc:
@@ -26,7 +26,7 @@ taptorandomize: python-bundle
 	cp -R vendor/dq3hf build/TapToRandomize/randomizers/
 	cp -R vendor/cotm-randomizer build/TapToRandomize/randomizers/
 	bash scripts/bundle-archipelago.sh vendor/ArchipelagoMiSTer build/TapToRandomize/randomizers/archipelago-0.5.0-MiSTerFPGA
-	cp -R vendor/python-aarch64 build/TapToRandomize/randomizers/python-aarch64
+	cp -R vendor/python-armhf build/TapToRandomize/randomizers/python-armhf
 	cp -R vendor/actraiser-randomizer build/TapToRandomize/randomizers/
 	cp -R vendor/ALttPDoorRandomizer build/TapToRandomize/randomizers/
 	cp -R vendor/bof3_vast_violence build/TapToRandomize/randomizers/
