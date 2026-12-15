@@ -1,0 +1,7 @@
+# Compiled dependencies that have no prebuilt armhf (cp312 linux_armv7l) wheel
+# on PyPI and are needed at runtime on MiSTer. One pip package name per line.
+# Built by scripts/build-wheels.sh (native, on the armhf host) and
+# scripts/build-wheels-docker.sh (cross-compile, any host with Docker).
+PyYAML
+bsdiff4
+pyevermizer

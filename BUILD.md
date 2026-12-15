@@ -33,11 +33,30 @@ skips if already present), then copies every randomizer and stamps
 
 - **python-bundle** — fetches `cpython-3.12.16 armv7-unknown-linux-gnueabihf` (python-build-standalone),
   verifies its sha256, and flattens it into `vendor/python-armhf/`. No compilation.
+- **wheels** — builds armhf wheels for PyYAML / bsdiff4 / pyevermizer (deps with no PyPI armhf
+  wheel): natively on an armv7l host, or cross-compiled via Docker elsewhere; skipped when present.
 - **dq3hf / cotm-randomizer / mbc / randstalker** — compiled natively for the host (armhf).
   randstalker needs cmake (built by `setup_build_environment.sh`).
 - **bundle-archipelago.sh** — copies the Archipelago source tree into the build and patches
   `ModuleUpdate.py` so it never auto-installs dependencies (the launcher preinstalls them).
 - **taptorandomize** — assembles `build/Scripts/` and zips it as `TapToRandomize-<version>.zip`.
+
+## Cross-compile without an ARM host
+
+The armhf wheels for PyYAML, bsdiff4 and pyevermizer are built natively on the armhf host by
+`make`. If you have no ARM machine, cross-compile them with Docker on any x86 Linux instead:
+
+```
+# Once per machine: register QEMU binfmt so Docker can run arm/v7 images.
+docker run --rm --privileged multiarch/qemu-user-static --reset -p yes
+# Produce vendor/wheels-armhf/*.whl (cp312, linux_armv7l):
+bash scripts/build-wheels-docker.sh
+```
+
+The script runs `python:3.12-bullseye` (Debian glibc 2.31, matching MiSTer) under `linux/arm/v7`
+emulation and verifies each wheel's platform tag. `make` picks the wheels up automatically (the
+build skips when they are already present). The "Build armhf wheels" GitHub workflow (manual
+dispatch) does the same in CI and uploads the wheels as an artifact.
 
 ## Testing
 
@@ -56,8 +75,10 @@ TAPTO_VERIFY_SHA=1 bash tests/run.sh
 The suite lints every shell script (shellcheck, error severity), syntax-checks them (`bash -n`),
 compiles the repo Python and the Archipelago entry points, confirms the ModuleUpdate
 neutralisation patch applies and leaves `update_ran` True, checks the bundled interpreter is a
-32-bit ARM/armhf ELF, validates the Makefile version + bundle references, and checks the
-db.json generator's schema. CI (`.github/workflows/tests.yml`) runs the same suite.
+32-bit ARM/armhf ELF, validates the Makefile version + bundle references, checks the
+wheel-bundling wiring, and checks the db.json generator's schema. With `TAPTO_DOCKER_WHEELS=1`
+it also cross-compiles the armhf wheels via Docker. CI (`.github/workflows/tests.yml`) runs the
+same suite.
 
 ## Hard / original way (to learn the toolchain)
 

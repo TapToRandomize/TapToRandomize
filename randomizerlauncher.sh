@@ -58,16 +58,18 @@ archipelago_generate(){
 	# (scripts/bundle-archipelago.sh), so this pre-install is the sole
 	# dependency mechanism.
 	# Compiled deps with no prebuilt armhf wheel (PyYAML, bsdiff4, and pyevermizer
-	# for soe) ship as prebuilt armhf wheels under wheels-armhf/ and are picked up
-	# via --find-links, so no compiler is needed on the MiSTer. pyevermizer is only
-	# added when that wheel dir is present.
-	FindLinks=()
-	Pkgs=(colorama websockets PyYAML jellyfish jinja2 schema bsdiff4 platformdirs certifi orjson typing_extensions requests "setuptools<81")
+	# for soe) ship as prebuilt armhf wheels under wheels-armhf/, built natively on
+	# the armhf host (scripts/build-wheels.sh) or cross-compiled with Docker
+	# (scripts/build-wheels-docker.sh). They install from the local wheels only
+	# (--no-index), so no compiler is needed on the MiSTer and a future PyPI
+	# release cannot pull an uncompilable sdist. The remaining deps ship cp312
+	# armhf wheels or are pure-python and come from PyPI.
 	if [ -d "$RandomizerBasedir/wheels-armhf" ]; then
-		FindLinks+=(--find-links "$RandomizerBasedir/wheels-armhf")
-		Pkgs+=(pyevermizer)
+		python -m pip install --no-index --find-links "$RandomizerBasedir/wheels-armhf" PyYAML bsdiff4 pyevermizer --cache-dir=/media/fat/Scripts/randomizers/taptorandomizetmp/
+		python -m pip install colorama websockets jellyfish jinja2 schema platformdirs certifi orjson typing_extensions requests "setuptools<81" --cache-dir=/media/fat/Scripts/randomizers/taptorandomizetmp/
+	else
+		python -m pip install colorama websockets PyYAML jellyfish jinja2 schema bsdiff4 platformdirs certifi orjson typing_extensions requests "setuptools<81" --cache-dir=/media/fat/Scripts/randomizers/taptorandomizetmp/
 	fi
-	python -m pip install "${FindLinks[@]}" "${Pkgs[@]}" --cache-dir=/media/fat/Scripts/randomizers/taptorandomizetmp/
 	python $RandomizerBasedir/yamlupdater.py
         if [[ -z ${TmpDir} ]]; then
                 echo "TmpDir variable does not exist; if TmpDir is not set, this cannot run."

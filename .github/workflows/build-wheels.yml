@@ -1,0 +1,24 @@
+name: Build armhf wheels
+
+# Manual dispatch: cross-compiles the armhf wheels (PyYAML / bsdiff4 /
+# pyevermizer) via Docker linux/arm/v7 and uploads them as an artifact, so a
+# release can be produced without an armhf build host.
+on:
+  workflow_dispatch:
+
+jobs:
+  wheels:
+    name: Cross-compile armhf wheels
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # build-wheels-docker.sh registers the QEMU arm binfmt itself if missing.
+      - name: Build wheels
+        run: bash scripts/build-wheels-docker.sh
+
+      - name: Upload wheels
+        uses: actions/upload-artifact@v4
+        with:
+          name: wheels-armhf
+          path: vendor/wheels-armhf/*.whl

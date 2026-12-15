@@ -4,6 +4,8 @@ VERSION := $(shell git describe --tags --abbrev=0 2>/dev/null | sed 's/^TapToRan
 ifeq ($(VERSION),)
 VERSION := dev
 endif
+# Build host architecture, resolved at Make parse time (shell uname -m).
+ARCH := $(shell uname -m)
 
 all: dq3hf cotm-randomizer python-bundle wheels mbc randstalker taptorandomize
 
@@ -16,9 +18,10 @@ cotm-randomizer:
 python-bundle:
 	if [ ! -x vendor/python-armhf/bin/python3.12 ]; then bash scripts/fetch-python.sh; fi
 # Build armhf wheels for compiled deps that lack a prebuilt armhf wheel
-# (PyYAML, bsdiff4, pyevermizer). Must run on the armhf build host.
+# (PyYAML, bsdiff4, pyevermizer). Native on an armv7l host; cross-compiled via
+# Docker (linux/arm/v7) elsewhere. Skipped when the wheels are already present.
 wheels: python-bundle
-	bash scripts/build-wheels.sh
+	if [ "$(ARCH)" = "armv7l" ]; then bash scripts/build-wheels.sh; else bash scripts/build-wheels-docker.sh; fi
 randstalker:
 	cd vendor/randstalker/ && sh build_unix.sh
 mbc:

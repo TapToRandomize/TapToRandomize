@@ -237,8 +237,20 @@ fi
 # 9. Wheel bundling: build-wheels.sh arch guard + Makefile wiring.
 # ---------------------------------------------------------------------------
 section "Wheel bundling"
-if [ -f scripts/build-wheels.sh ]; then
-    # On a non-32-bit-ARM host the script must refuse (wheels would be wrong arch).
+if [ -f scripts/build-wheels.sh ] && [ -f scripts/wheel-pkgs.txt ]; then
+    # The package list must be fully parsed (guards the read loop dropping a
+    # final line when the file has no trailing newline).
+    npkgs=0
+    while IFS= read -r line || [ -n "$line" ]; do
+        line="${line%%#*}"; line="${line// }"
+        [ -n "$line" ] && npkgs=$((npkgs+1))
+    done < scripts/wheel-pkgs.txt
+    if [ "$npkgs" -ge 3 ] && grep -q '^pyevermizer$' scripts/wheel-pkgs.txt; then
+        pass "wheel-pkgs.txt lists 3 packages (incl. pyevermizer)"
+    else
+        fail "wheel-pkgs.txt lists 3 packages (incl. pyevermizer)"
+    fi
+    # On a non-32-bit-ARM host the native script must refuse (wrong arch).
     if [ "$(uname -m)" != "armv7l" ]; then
         if bash scripts/build-wheels.sh >/dev/null 2>&1; then
             fail "build-wheels.sh refuses on non-arm host"
@@ -246,7 +258,7 @@ if [ -f scripts/build-wheels.sh ]; then
             pass "build-wheels.sh refuses on non-arm host"
         fi
     else
-        skip "build-wheels.sh arch guard" "on armv7l (would actually build wheels)"
+        skip "build-wheels.sh arch guard" "on armv7l (would build natively)"
     fi
     if command -v make >/dev/null 2>&1 && make -n taptorandomize 2>/dev/null | grep -q "wheels-armhf"; then
         pass "Makefile copies wheels-armhf into build"
@@ -254,7 +266,36 @@ if [ -f scripts/build-wheels.sh ]; then
         fail "Makefile copies wheels-armhf into build"
     fi
 else
-    skip "wheel bundling" "scripts/build-wheels.sh missing"
+    skip "wheel bundling" "build-wheels.sh or wheel-pkgs.txt missing"
+fi
+
+# ---------------------------------------------------------------------------
+# 10. Docker cross-compile route (opt-in: TAPTO_DOCKER_WHEELS=1). Builds the
+# armhf wheels under linux/arm/v7 QEMU and checks their platform tag.
+# ---------------------------------------------------------------------------
+section "Docker cross-compile wheels (opt-in)"
+if [ "${TAPTO_DOCKER_WHEELS:-0}" = "1" ]; then
+    if ! command -v docker >/dev/null 2>&1; then
+        fail "docker not found (TAPTO_DOCKER_WHEELS=1)"
+    elif [ ! -e /proc/sys/fs/binfmt_misc/qemu-arm ]; then
+        fail "arm binfmt not registered (docker run --rm --privileged multiarch/qemu-user-static --reset -p yes)"
+    elif bash scripts/build-wheels-docker.sh >/dev/null 2>&1; then
+        missing=0
+        while IFS= read -r line || [ -n "$line" ]; do
+            line="${line%%#*}"; line="${line// }"
+            [ -n "$line" ] || continue
+            compgen -G "vendor/wheels-armhf/${line,,}-*.whl" >/dev/null || missing=1
+        done < scripts/wheel-pkgs.txt
+        if [ "$missing" -eq 0 ]; then
+            pass "Docker cross-compiled armhf wheels for all listed packages"
+        else
+            fail "Docker build missing a wheel for some listed package"
+        fi
+    else
+        fail "build-wheels-docker.sh failed"
+    fi
+else
+    skip "Docker cross-compile wheels" "set TAPTO_DOCKER_WHEELS=1 to enable"
 fi
 
 # ---------------------------------------------------------------------------
