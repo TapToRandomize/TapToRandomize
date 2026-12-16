@@ -29,6 +29,9 @@ randstalker:
 mbc:
 	cd vendor/mbc && cc -static -o mbc mbc.c
 taptorandomize: python-bundle
+	# Start clean so the target is re-runnable (mv/zip would otherwise
+	# nest into a stale build/Scripts or update an old zip).
+	rm -rf build/TapToRandomize build/Scripts build/TapToRandomize-$(VERSION).zip
 	mkdir -p build/TapToRandomize && cp randomizerlauncher* build/TapToRandomize/
 	mkdir -p build/TapToRandomize/randomizers/
 	cp -R randomizers/* build/TapToRandomize/randomizers/
@@ -54,6 +57,9 @@ taptorandomize: python-bundle
 	mv build/TapToRandomize/randomizers/build build/TapToRandomize/randomizers/randstalker
 	cp -R vendor/shadowrun-randomizer build/TapToRandomize/randomizers/
 	cp vendor/mbc/mbc build/TapToRandomize/randomizers/
+	# MiSTer-ready tree: dereference symlinks (raw.githubusercontent serves
+	# symlink blobs as text) and drop host-generated __pycache__/*.pyc.
+	bash scripts/normalize-bundle.sh build/TapToRandomize
 	mv build/TapToRandomize build/Scripts
 	cd build && zip -r TapToRandomize-$(VERSION).zip Scripts/
 clean:

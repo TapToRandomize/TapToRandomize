@@ -148,6 +148,35 @@ else
 fi
 
 # ---------------------------------------------------------------------------
+# 4b. Bundle normalization: symlinks dereferenced, host bytecode dropped.
+#    MiSTer fetches dist files via raw.githubusercontent, which serves symlink
+#    blobs as plain text -- the tree must be self-contained.
+# ---------------------------------------------------------------------------
+section "Bundle normalization (symlinks + bytecode)"
+if [ ! -f scripts/normalize-bundle.sh ]; then
+    skip "normalize-bundle.sh checks" "script missing"
+else
+    TMP="$(mktemp -d "${TMPDIR:-/tmp}/tapto-normalize.XXXXXX")"
+    mkdir -p "$TMP/tree/__pycache__" "$TMP/tree/dirtarget"
+    echo "payload" > "$TMP/tree/target.txt"
+    ln -s target.txt "$TMP/tree/link.txt"
+    echo "inner" > "$TMP/tree/dirtarget/inner.txt"
+    ln -s dirtarget "$TMP/tree/dirlink"
+    echo "bytecode" > "$TMP/tree/mod.pyc"
+    echo "cached" > "$TMP/tree/__pycache__/mod.cpython-312.pyc"
+    if bash scripts/normalize-bundle.sh "$TMP/tree" >/dev/null 2>&1 \
+        && [ ! -L "$TMP/tree/link.txt" ] && [ ! -L "$TMP/tree/dirlink" ] \
+        && [ "$(cat "$TMP/tree/link.txt" 2>/dev/null)" = "payload" ] \
+        && [ -f "$TMP/tree/dirlink/inner.txt" ] \
+        && [ ! -d "$TMP/tree/__pycache__" ] && [ ! -f "$TMP/tree/mod.pyc" ]; then
+        pass "normalize-bundle dereferences symlinks and drops bytecode"
+    else
+        fail "normalize-bundle dereferences symlinks and drops bytecode"
+    fi
+    rm -rf "$TMP"
+fi
+
+# ---------------------------------------------------------------------------
 # 5. Bundled Python: present + correct ELF arch (armhf / 32-bit ARM).
 # ---------------------------------------------------------------------------
 section "Bundled Python (armhf ELF)"
