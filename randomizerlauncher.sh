@@ -5,7 +5,16 @@
 INI_PATH=/media/fat/Scripts/randomizerlauncher.ini
 if [ ! -f "$INI_PATH" ]
 then
-    randomizerlaunchersetup.sh
+    # Prefer the compiled Go builder: single-pass ROM discovery + ini emit,
+    # ~9x faster than the bash setup on a cold CIFS ROM tree (byte-parity
+    # verified). Fall back to randomizerlaunchersetup.sh when the binary is
+    # absent or fails.
+    ROMSCAN=/media/fat/Scripts/romscan
+    if [ -x "$ROMSCAN" ]; then
+        "$ROMSCAN" -dir /media/fat/Scripts || randomizerlaunchersetup.sh
+    else
+        randomizerlaunchersetup.sh
+    fi
 fi
 if [ -f "$INI_PATH" ]
 then

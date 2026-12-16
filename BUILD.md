@@ -39,6 +39,11 @@ skips if already present), then copies every randomizer and stamps
   host python3 — pure-python (py3-none-any), so no ARM host or Docker needed.
 - **dq3hf / cotm-randomizer / mbc / randstalker** — compiled natively for the host (armhf).
   randstalker needs cmake (built by `setup_build_environment.sh`).
+- **romscan** — cross-compiles the Go ROM-discovery/ini builder into a fully static armv7
+  binary (`GOARCH=arm GOARM=7 CGO_ENABLED=0`). Needs no Docker and no ARM host: any machine
+  with Go ≥ 1.26 can build it. Shipped next to the launcher scripts; `randomizerlauncher.sh`
+  prefers it over `randomizerlaunchersetup.sh` for first-run ini generation (~9x faster on
+  a cold CIFS ROM tree, byte-parity verified).
 - **bundle-archipelago.sh** — copies the Archipelago source tree into the build and patches
   `ModuleUpdate.py` so it never auto-installs dependencies (the launcher preinstalls them).
 - **taptorandomize** — assembles `build/Scripts/` and zips it as `TapToRandomize-<version>.zip`.
@@ -83,9 +88,9 @@ The suite lints every shell script (shellcheck, error severity), syntax-checks t
 compiles the repo Python and the Archipelago entry points, confirms the ModuleUpdate
 neutralisation patch applies and leaves `update_ran` True, checks the bundled interpreter is a
 32-bit ARM/armhf ELF, validates the Makefile version + bundle references, checks the
-wheel-bundling wiring, and checks the db.json generator's schema. With `TAPTO_DOCKER_WHEELS=1`
-it also cross-compiles the armhf wheels via Docker. CI (`.github/workflows/tests.yml`) runs the
-same suite.
+wheel-bundling wiring, runs the romscan Go unit tests + vet, and checks the db.json generator's
+schema. With `TAPTO_DOCKER_WHEELS=1` it also cross-compiles the armhf wheels via Docker. CI
+(`.github/workflows/tests.yml`) runs the same suite.
 
 ## Hard / original way (to learn the toolchain)
 

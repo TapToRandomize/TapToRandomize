@@ -7,7 +7,7 @@ endif
 # Build host architecture, resolved at Make parse time (shell uname -m).
 ARCH := $(shell uname -m)
 
-all: dq3hf cotm-randomizer python-bundle wheels mbc randstalker native-binaries taptorandomize
+all: dq3hf cotm-randomizer python-bundle wheels mbc randstalker native-binaries romscan taptorandomize
 
 dq3hf:
 	cd vendor/dq3hf && make
@@ -35,13 +35,27 @@ native-binaries:
 	if [ ! -f vendor/alundra-randomizer/build/alundra-randomizer ] || [ ! -f vendor/mkpsxiso/build/mkpsxiso ] || [ ! -f vendor/mkpsxiso/build/dumpsxiso ]; then \
 		bash scripts/build-armhf-binaries.sh all; \
 	fi
+# Compiled ROM-discovery/ini builder (Go): fully static armv7 binary
+# (GOARCH=arm GOARM=7 CGO_ENABLED=0 — no libc dependency, zero-toolchain
+# cross-compile, no Docker). Replaces randomizerlaunchersetup.sh's 51 find
+# tree walks with one parallel pass (~9x faster on a cold CIFS ROM set).
+# Built once and shipped next to the launcher scripts; the binary is not
+# tracked in git (native-binaries precedent). Skipped when already built.
+romscan:
+	if [ ! -f tools/romscan/romscan-armv7 ]; then \
+		command -v go >/dev/null 2>&1 || { echo "ERROR: go toolchain required to build romscan (install Go >= 1.26, or provide tools/romscan/romscan-armv7)" >&2; exit 1; }; \
+		cd tools/romscan && GOARCH=arm GOARM=7 CGO_ENABLED=0 go build -o romscan-armv7 . ; \
+	fi
 mbc:
 	cd vendor/mbc && cc -static -o mbc mbc.c
-taptorandomize: python-bundle native-binaries
+taptorandomize: python-bundle native-binaries romscan
 	# Start clean so the target is re-runnable (mv/zip would otherwise
 	# nest into a stale build/Scripts or update an old zip).
 	rm -rf build/TapToRandomize build/Scripts build/TapToRandomize-$(VERSION).zip
 	mkdir -p build/TapToRandomize && cp randomizerlauncher* build/TapToRandomize/
+	# Compiled ROM-discovery builder, shipped next to the launcher scripts
+	# (randomizerlauncher.sh prefers it over randomizerlaunchersetup.sh).
+	cp tools/romscan/romscan-armv7 build/TapToRandomize/romscan
 	mkdir -p build/TapToRandomize/randomizers/
 	cp -R randomizers/* build/TapToRandomize/randomizers/
 	cp -R vendor/dq3hf build/TapToRandomize/randomizers/

@@ -276,6 +276,11 @@ else
     else
         fail "Makefile assembles alundra bundle layout"
     fi
+    if grep -q "romscan-armv7" <<< "$MAKE_DRYRUN"; then
+        pass "Makefile builds+bundles romscan armv7 binary"
+    else
+        fail "Makefile builds+bundles romscan armv7 binary"
+    fi
 fi
 
 # ---------------------------------------------------------------------------
@@ -469,6 +474,40 @@ else
     else
         skip "launcher wiring consistency" "menu parse produced no keys"
     fi
+fi
+
+# ---------------------------------------------------------------------------
+# 9e. romscan builder (Go): unit tests on any host + armv7 static-ELF check
+#     when the binary is built. The builder replaces randomizerlaunchersetup.sh
+#     for ROM discovery / ini emission; parity against the bash setup is
+#     verified on a real MiSTer (opt-in, see docs/1.0-speed-plan.md).
+# ---------------------------------------------------------------------------
+section "romscan builder (Go)"
+if command -v go >/dev/null 2>&1 && [ -d tools/romscan ]; then
+    if (cd tools/romscan && go test ./... >/dev/null 2>&1); then
+        pass "romscan go test ./..."
+    else
+        fail "romscan go test ./..."
+        (cd tools/romscan && go test ./... 2>&1 | head -20)
+    fi
+    if (cd tools/romscan && go vet ./... >/dev/null 2>&1); then
+        pass "romscan go vet"
+    else
+        fail "romscan go vet"
+        (cd tools/romscan && go vet ./... 2>&1 | head -10)
+    fi
+else
+    skip "romscan go tests" "go toolchain or tools/romscan missing"
+fi
+if [ -f tools/romscan/romscan-armv7 ] && command -v file >/dev/null 2>&1; then
+    if file tools/romscan/romscan-armv7 2>/dev/null | grep -q "ARM, EABI5" &&
+       file tools/romscan/romscan-armv7 2>/dev/null | grep -q "statically linked"; then
+        pass "romscan-armv7 is a static armhf ELF"
+    else
+        fail "romscan-armv7 is a static armhf ELF"
+    fi
+else
+    skip "romscan-armv7 static ELF" "binary not built (run: make romscan)"
 fi
 
 # ---------------------------------------------------------------------------

@@ -5,3 +5,9 @@ __pycache__/
 vendor/python-armhf/
 vendor/wheels-armhf/
 
+# romscan build artifacts: sources are tracked, binaries are built by
+# `make romscan` (armv7 cross-compile) or natively and never committed.
+tools/romscan/romscan
+tools/romscan/romscan-armv7
+tools/romscan/.summary
+
