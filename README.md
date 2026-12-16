@@ -126,10 +126,11 @@ wb3 (Genesis Wonder Boy in Monster World)
 
 dw (PSX Digimon World)
 
-Version: 0.4.0
+Version: 0.5.0
 Author: akerasi (Allen Tipper)
 
 CHANGELOG:
+0.5.0: Upgraded the bundled Archipelago from 0.5.0 to 0.6.8 (MiSTer fork: the upstream tree plus the ported DKC3, trimmed to 29 worlds with the dead web/dev files removed), and added the five Tier-1 post-2024 Archipelago worlds — EarthBound (SNES), Mega Man 2 (NES), Mega Man 3 (NES), Castlevania - Circle of the Moon (GBA), and Super Mario Land 2 (Game Boy) — wired into the launcher, the config builder, the player yamls, and the host config. Bumped the vendored zilliandomizer to v0.9.2 (required by the 0.6.8 zillion world) and added the pathspec runtime dependency.
 0.4.0: Bundled armhf CPython 3.12 so Archipelago runs on MiSTer (stock Python is 3.9, but recent Archipelago needs 3.10+); Archipelago now ships as source and runs with the bundled interpreter, with its headless dependencies preinstalled per run. Bundles prebuilt armhf wheels for the compiled deps that have no armhf wheel (PyYAML, bsdiff4, pyevermizer) so they install without an on-device compiler. Vendored zilliandomizer (zillion's GitHub-only dependency) as a submodule and built its wheel from source so zillion works. Added the standalone randomizers bof2, wb3, and dw. Hardened the launcher and build (Python resolution, quoting, TTY-aware menu, version from git tags, shellcheck CI) and added a test suite (make test).
 
 0.3.0: requirement removed: CS Degree. Now automatically builds your ini, detecting and finding ROMs you have, on first run. Takes a long time, but makes things Just Work. Also packaged for normal MiSTer updater scripts to download, and fixed a few bugs (used to have filepaths that'd make it not work, now tolerant of any filenames/paths).
