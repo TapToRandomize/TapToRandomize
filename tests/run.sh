@@ -342,6 +342,46 @@ else
 fi
 
 # ---------------------------------------------------------------------------
+# 9c. Launcher wiring consistency: every menu entry must be dispatchable.
+#    Guards against half-wired worlds -- a function present but missing a
+#    menu or CLI dispatch case (the class of bug that briefly left Pokemon
+#    Emerald unselectable, and left mlss host-configured but unwired).
+# ---------------------------------------------------------------------------
+section "Launcher wiring consistency"
+if [ ! -f randomizerlauncher.sh ]; then
+    skip "launcher wiring consistency" "randomizerlauncher.sh missing"
+else
+    # Menu entries live in the items=( ... ) array: one "key \"desc\"" per
+    # line, closing on the last entry line (which ends with ")"). Parse with
+    # awk -- a sed range mis-terminates on the closing paren.
+    mapfile -t MENU_KEYS < <(awk '
+        /items=\(/ { inmenu=1 }
+        inmenu {
+            line=$0
+            sub(/^ *items=\(/, "", line)
+            split(line, a, " ")
+            if (a[1] ~ /^[A-Za-z0-9_-]+$/) print a[1]
+            if ($0 ~ /"\)[ \t]*$/) inmenu=0
+        }' randomizerlauncher.sh)
+    bad=()
+    for key in "${MENU_KEYS[@]}"; do
+        funcs=$(grep -cE "^${key}\(\)\{" randomizerlauncher.sh)
+        dispatches=$(grep -cE "^\s*${key}\) ${key} ;;" randomizerlauncher.sh)
+        if [ "$funcs" -lt 1 ] || [ "$dispatches" -lt 2 ]; then
+            bad+=("$key functions=$funcs dispatches=$dispatches")
+        fi
+    done
+    if [ ${#bad[@]} -eq 0 ] && [ "${#MENU_KEYS[@]}" -ge 20 ]; then
+        pass "all ${#MENU_KEYS[@]} menu entries have function + both dispatches"
+    elif [ ${#bad[@]} -gt 0 ]; then
+        fail "launcher wiring consistency"
+        printf '    %s\n' "${bad[@]}"
+    else
+        skip "launcher wiring consistency" "menu parse produced no keys"
+    fi
+fi
+
+# ---------------------------------------------------------------------------
 # 10. Docker cross-compile route (opt-in: TAPTO_DOCKER_WHEELS=1). Builds the
 # armhf wheels under linux/arm/v7 QEMU and checks their platform tag.
 # ---------------------------------------------------------------------------

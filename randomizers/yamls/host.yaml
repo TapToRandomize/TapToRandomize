@@ -117,6 +117,12 @@ adventure_options:
 cv64_options:
   # File name of the CV64 US 1.0 rom
   rom_file: "/media/fat/cifs/games/N64/randoroms/cv64.z64"
+gl_options:
+  # File name of the Gauntlet Legends US rom
+  rom_file: "/media/fat/cifs/games/N64/randoroms/gl.z64"
+  # Set this to false to never autostart a rom (such as after patching)
+  # True for operating system default program for '.z64'
+  rom_start: true
 dkc3_options:
   # File name of the DKC3 US rom
   rom_file: "/media/fat/cifs/games/SNES/randoroms/dkc3.smc"

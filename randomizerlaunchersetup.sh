@@ -131,6 +131,10 @@ echo "CVCOTMRandoDir=CVCOTMRando" >> randomizerlauncher.ini
 echo "CVCOTMPlayerDir=cvcotm" >> randomizerlauncher.ini
 echo "SML2RandoDir=SML2Rando" >> randomizerlauncher.ini
 echo "SML2PlayerDir=marioland2" >> randomizerlauncher.ini
+echo "MLSSRandoDir=MLSSRando" >> randomizerlauncher.ini
+echo "MLSSPlayerDir=mlss" >> randomizerlauncher.ini
+echo "GLRandoDir=GLRando" >> randomizerlauncher.ini
+echo "GLPlayerDir=gl" >> randomizerlauncher.ini
 echo "COTMRandoDir=COTMRando" >> randomizerlauncher.ini
 rom_hash="272442857"
 rom_filename_pattern="*[Cc]ircle*[Oo]f*[Tt]he*[Mm]oon*.gba"
@@ -1075,6 +1079,28 @@ echo "accessibility=items" >> randomizerlauncheryaml.ini
 rom_hash=""
 rom_filename_pattern="*[Ss]uper*[Mm]ario*[Ll]and*2*.gb"
 rom_base_path="$BaseGameDir/$BaseGameboyDir/"
+locate_rom_yaml
+echo "rom_path=$found_rom_path" >> randomizerlauncheryaml.ini
+found_rom_path=""
+echo "" >> randomizerlauncheryaml.ini
+echo "[mlss-a-yaml]" >> randomizerlauncheryaml.ini
+echo "YAMLFilePath=/media/fat/Scripts/randomizers/yamls/mlss/MiSTerPlayerMLSS.yaml" >> randomizerlauncheryaml.ini
+echo "progression_balancing=50" >> randomizerlauncheryaml.ini
+echo "accessibility=items" >> randomizerlauncheryaml.ini
+rom_hash=""
+rom_filename_pattern="*[Mm]ario*[Ll]uigi*[Ss]uper*[Ss]tar*[Ss]aga*.gba"
+rom_base_path="$BaseGameDir/$BaseGBADir/"
+locate_rom_yaml
+echo "rom_path=$found_rom_path" >> randomizerlauncheryaml.ini
+found_rom_path=""
+echo "" >> randomizerlauncheryaml.ini
+echo "[gl-a-yaml]" >> randomizerlauncheryaml.ini
+echo "YAMLFilePath=/media/fat/Scripts/randomizers/yamls/gl/MiSTerPlayerGL.yaml" >> randomizerlauncheryaml.ini
+echo "progression_balancing=50" >> randomizerlauncheryaml.ini
+echo "accessibility=items" >> randomizerlauncheryaml.ini
+rom_hash=""
+rom_filename_pattern="*[Gg]auntlet*[Ll]egends*.z64"
+rom_base_path="$BaseGameDir/$BaseN64Dir/"
 locate_rom_yaml
 echo "rom_path=$found_rom_path" >> randomizerlauncheryaml.ini
 found_rom_path=""

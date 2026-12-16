@@ -744,6 +744,22 @@ marioland2-a(){
         archipelago_generate 
         SystemForAutolaunch="GAMEBOY"
 }
+mlss-a(){
+        BaseRandoDir=$BaseGameDir/$BaseGBADir/$MLSSRandoDir
+        shift_old_seeds
+        ArchipelagoPlayerDir=$BaseYamlDir/$MLSSPlayerDir
+        ArchipelagoFileEnding='.gba'
+        archipelago_generate 
+        SystemForAutolaunch="GBA"
+}
+gl-a(){
+        BaseRandoDir=$BaseGameDir/$BaseN64Dir/$GLRandoDir
+        shift_old_seeds
+        ArchipelagoPlayerDir=$BaseYamlDir/$GLPlayerDir
+        ArchipelagoFileEnding='.z64'
+        archipelago_generate 
+        SystemForAutolaunch="N64"
+}
 dq3(){
         BaseRandoDir=$BaseGameDir/$BaseSnesDir/$DQ3RandoDir
         shift_old_seeds
@@ -814,6 +830,8 @@ call_menu(){
                mm3-a "Mega Man 3 NES (Archipelago)"
                cvcotm-a "Castlevania Circle of the Moon GBA (Archipelago)"
                marioland2-a "Super Mario Land 2 GB (Archipelago)"
+               mlss-a "Mario & Luigi Superstar Saga GBA (Archipelago)"
+               gl-a "Gauntlet Legends N64 (Archipelago)"
                dq3 "Dragon's Quest 3 Super Famicom (cleartonic)"
                cotm "Circle of the Moon (calm-palm)"
                ar "Actraiser Randomizer (Osteoclave)"
@@ -872,6 +890,8 @@ call_menu(){
                 mm3-a) mm3-a ;;
                 cvcotm-a) cvcotm-a ;;
                 marioland2-a) marioland2-a ;;
+                mlss-a) mlss-a ;;
+                gl-a) gl-a ;;
                 dq3) dq3 ;;
                 cotm) cotm ;;
                 ar) ar ;;
@@ -920,6 +940,8 @@ case $1 in
         mm3-a) mm3-a ;;
         cvcotm-a) cvcotm-a ;;
         marioland2-a) marioland2-a ;;
+        mlss-a) mlss-a ;;
+        gl-a) gl-a ;;
         dq3) dq3 ;;
         cotm) cotm ;;
         ar) ar ;;

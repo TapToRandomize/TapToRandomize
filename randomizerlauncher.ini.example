@@ -126,6 +126,14 @@ CVCOTMPlayerDir=cvcotm
 SML2RandoDir=SML2Rando
 SML2PlayerDir=marioland2
 
+#Mario & Luigi Superstar Saga-Archipelago options
+MLSSRandoDir=MLSSRando
+MLSSPlayerDir=mlss
+
+#Gauntlet Legends-Archipelago options
+GLRandoDir=GLRando
+GLPlayerDir=gl
+
 #Dragon Quest 3 options
 DQ3RandoDir=DQ3Rando
 DQ3RomPath=/media/fat/cifs/games/SNES/randoroms/dq3.smc

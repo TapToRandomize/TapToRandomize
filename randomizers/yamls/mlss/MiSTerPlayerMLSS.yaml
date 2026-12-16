@@ -1,0 +1,6 @@
+name: MiSTerPlayer
+game: Mario & Luigi Superstar Saga
+description: TapToRandomize MiSTer player file for Mario & Luigi Superstar Saga
+Mario & Luigi Superstar Saga:
+  progression_balancing: '50'
+  accessibility: items

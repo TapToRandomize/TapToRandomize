@@ -78,6 +78,24 @@ yugioh06-a (GBA Yu Gi Oh Ultimate Master 2006)
 
 zillion-a (SMS Zillion)
 
+oot-a (N64 Ocarina of Time)
+
+pokee-a (GBA Pokemon Emerald)
+
+earthbound-a (SNES EarthBound)
+
+mm2-a (NES Mega Man 2)
+
+mm3-a (NES Mega Man 3)
+
+cvcotm-a (GBA Castlevania Circle of the Moon)
+
+marioland2-a (GB Super Mario Land 2)
+
+mlss-a (GBA Mario & Luigi Superstar Saga)
+
+gl-a (N64 Gauntlet Legends)
+
 ( From cleartonic: https://github.com/cleartonic/dq3hf )
 
 dq3 (SNES Dragon Quest 3 Heavenly Flight (works with English patch or JP rom))

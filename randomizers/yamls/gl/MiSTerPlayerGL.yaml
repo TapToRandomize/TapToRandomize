@@ -1,0 +1,6 @@
+name: MiSTerPlayer
+game: Gauntlet Legends
+description: TapToRandomize MiSTer player file for Gauntlet Legends
+Gauntlet Legends:
+  progression_balancing: '50'
+  accessibility: items
