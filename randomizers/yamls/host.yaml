@@ -120,6 +120,21 @@ cv64_options:
 dkc3_options:
   # File name of the DKC3 US rom
   rom_file: "/media/fat/cifs/games/SNES/randoroms/dkc3.smc"
+cvcotm_options:
+  # File name of the Castlevania: Circle of the Moon US rom
+  rom_file: "/media/fat/cifs/games/GBA/randoroms/cvcotm.gba"
+earthbound_options:
+  # File name of the EarthBound US rom
+  rom_file: "/media/fat/cifs/games/SNES/randoroms/earthbound.sfc"
+mm2_options:
+  # File name of the Mega Man 2 US rom
+  rom_file: "/media/fat/cifs/games/NES/randoroms/mm2.nes"
+mm3_options:
+  # File name of the Mega Man 3 US rom
+  rom_file: "/media/fat/cifs/games/NES/randoroms/mm3.nes"
+sml2_options:
+  # File name of the Super Mario Land 2 US rom (world settings_key = sml2_options)
+  rom_file: "/media/fat/cifs/games/GAMEBOY/randoroms/sml2.gb"
 factorio_options:
   executable: "factorio/bin/x64/factorio"
   # by default, no settings are loaded if this file does not exist. If this file does exist, then it will be used.

@@ -1,0 +1,6 @@
+name: MiSTerPlayer
+game: Mega Man 3
+description: TapToRandomize MiSTer player file for Mega Man 3
+Mega Man 3:
+  progression_balancing: '50'
+  accessibility: items

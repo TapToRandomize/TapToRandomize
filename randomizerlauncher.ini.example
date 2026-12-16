@@ -13,7 +13,7 @@ BaseSMSDir=SMS
 BasePSXDir=PSX
 BaseMSXDir=MSX
 TmpDir=$RandomizerBasedir/taptorandomizetmp
-ArchipelagoDir=$RandomizerBasedir/archipelago-0.5.0-MiSTerFPGA
+ArchipelagoDir=$RandomizerBasedir/archipelago-0.6.8-MiSTerFPGA
 HostYamlPath=$RandomizerBaseDir/yamls/host.yaml
 
 #Solar Jetman (https://github.com/akerasi/SJ-rando) options
@@ -105,6 +105,26 @@ YGOPlayerDir=yugioh
 #Zillian-Archipelago options
 ZillionRandoDir=ZillionRando
 ZillionPlayerDir=zillion
+
+#EarthBound-Archipelago options
+EarthBoundRandoDir=EarthBoundRando
+EarthBoundPlayerDir=earthbound
+
+#Mega Man 2-Archipelago options
+MM2RandoDir=MM2Rando
+MM2PlayerDir=mm2
+
+#Mega Man 3-Archipelago options
+MM3RandoDir=MM3Rando
+MM3PlayerDir=mm3
+
+#Castlevania: Circle of the Moon-Archipelago options
+CVCOTMRandoDir=CVCOTMRando
+CVCOTMPlayerDir=cvcotm
+
+#Super Mario Land 2-Archipelago options
+SML2RandoDir=SML2Rando
+SML2PlayerDir=marioland2
 
 #Dragon Quest 3 options
 DQ3RandoDir=DQ3Rando

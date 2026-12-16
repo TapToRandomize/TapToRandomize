@@ -1,0 +1,6 @@
+name: MiSTerPlayer
+game: Castlevania - Circle of the Moon
+description: TapToRandomize MiSTer player file for Castlevania - Circle of the Moon
+Castlevania - Circle of the Moon:
+  progression_balancing: '50'
+  accessibility: items

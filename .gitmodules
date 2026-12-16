@@ -4,6 +4,7 @@
 [submodule "randomizers/ArchipelagoMiSTer"]
 	path = vendor/ArchipelagoMiSTer
 	url = https://github.com/akerasi/ArchipelagoMiSTer.git
+	branch = mister-0.6.8
 [submodule "randomizers/cotm-randomizer"]
 	path = vendor/cotm-randomizer
 	url = https://github.com/akerasi/cotm-randomizer.git

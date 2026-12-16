@@ -60,7 +60,7 @@ RandomizerBasedir=/media/fat/Scripts/randomizers
 echo "BaseYamlDir=$RandomizerBasedir/yamls" >> randomizerlauncher.ini
 echo "RandomizerBasedir=/media/fat/Scripts/randomizers" >> randomizerlauncher.ini
 echo "TmpDir=$RandomizerBasedir/taptorandomizetmp" >> randomizerlauncher.ini
-echo "ArchipelagoDir=$RandomizerBasedir/archipelago-0.5.0-MiSTerFPGA" >> randomizerlauncher.ini
+echo "ArchipelagoDir=$RandomizerBasedir/archipelago-0.6.8-MiSTerFPGA" >> randomizerlauncher.ini
 echo "HostYamlPath=$RandomizerBasedir/yamls/host.yaml" >> randomizerlauncher.ini
 echo "SystemForAutolaunch=none" >> randomizerlauncher.ini
 echo "KeepSeeds=5" >> randomizerlauncher.ini
@@ -121,6 +121,16 @@ echo "DQ3RomPath=$found_rom_path" >> randomizerlauncher.ini
 found_rom_path=""
 echo "ZillionRandoDir=ZillionRando" >> randomizerlauncher.ini
 echo "ZillionPlayerDir=zillion" >> randomizerlauncher.ini
+echo "EarthBoundRandoDir=EarthBoundRando" >> randomizerlauncher.ini
+echo "EarthBoundPlayerDir=earthbound" >> randomizerlauncher.ini
+echo "MM2RandoDir=MM2Rando" >> randomizerlauncher.ini
+echo "MM2PlayerDir=mm2" >> randomizerlauncher.ini
+echo "MM3RandoDir=MM3Rando" >> randomizerlauncher.ini
+echo "MM3PlayerDir=mm3" >> randomizerlauncher.ini
+echo "CVCOTMRandoDir=CVCOTMRando" >> randomizerlauncher.ini
+echo "CVCOTMPlayerDir=cvcotm" >> randomizerlauncher.ini
+echo "SML2RandoDir=SML2Rando" >> randomizerlauncher.ini
+echo "SML2PlayerDir=marioland2" >> randomizerlauncher.ini
 echo "COTMRandoDir=COTMRando" >> randomizerlauncher.ini
 rom_hash="272442857"
 rom_filename_pattern="*[Cc]ircle*[Oo]f*[Tt]he*[Mm]oon*.gba"
@@ -1014,3 +1024,58 @@ locate_rom_yaml
 echo "rom_path=$found_rom_path" >> randomizerlauncheryaml.ini
 echo "" >> randomizerlauncheryaml.ini
 found_rom_path=""
+echo "[earthbound-a-yaml]" >> randomizerlauncheryaml.ini
+echo "YAMLFilePath=/media/fat/Scripts/randomizers/yamls/earthbound/MiSTerPlayerEarthBound.yaml" >> randomizerlauncheryaml.ini
+echo "progression_balancing=50" >> randomizerlauncheryaml.ini
+echo "accessibility=items" >> randomizerlauncheryaml.ini
+rom_hash=""
+rom_filename_pattern="*[Ee]arth*[Bb]ound*.s[mf]c"
+rom_base_path="$BaseGameDir/$BaseSnesDir/"
+locate_rom_yaml
+echo "rom_path=$found_rom_path" >> randomizerlauncheryaml.ini
+found_rom_path=""
+echo "" >> randomizerlauncheryaml.ini
+echo "[mm2-a-yaml]" >> randomizerlauncheryaml.ini
+echo "YAMLFilePath=/media/fat/Scripts/randomizers/yamls/mm2/MiSTerPlayerMM2.yaml" >> randomizerlauncheryaml.ini
+echo "progression_balancing=50" >> randomizerlauncheryaml.ini
+echo "accessibility=items" >> randomizerlauncheryaml.ini
+rom_hash=""
+rom_filename_pattern="*[Mm]ega*[Mm]an*2*.nes"
+rom_base_path="$BaseGameDir/$BaseNesDir/"
+locate_rom_yaml
+echo "rom_path=$found_rom_path" >> randomizerlauncheryaml.ini
+found_rom_path=""
+echo "" >> randomizerlauncheryaml.ini
+echo "[mm3-a-yaml]" >> randomizerlauncheryaml.ini
+echo "YAMLFilePath=/media/fat/Scripts/randomizers/yamls/mm3/MiSTerPlayerMM3.yaml" >> randomizerlauncheryaml.ini
+echo "progression_balancing=50" >> randomizerlauncheryaml.ini
+echo "accessibility=items" >> randomizerlauncheryaml.ini
+rom_hash=""
+rom_filename_pattern="*[Mm]ega*[Mm]an*3*.nes"
+rom_base_path="$BaseGameDir/$BaseNesDir/"
+locate_rom_yaml
+echo "rom_path=$found_rom_path" >> randomizerlauncheryaml.ini
+found_rom_path=""
+echo "" >> randomizerlauncheryaml.ini
+echo "[cvcotm-a-yaml]" >> randomizerlauncheryaml.ini
+echo "YAMLFilePath=/media/fat/Scripts/randomizers/yamls/cvcotm/MiSTerPlayerCVCOTM.yaml" >> randomizerlauncheryaml.ini
+echo "progression_balancing=50" >> randomizerlauncheryaml.ini
+echo "accessibility=items" >> randomizerlauncheryaml.ini
+rom_hash=""
+rom_filename_pattern="*[Cc]ircle*[Oo]f*[Tt]he*[Mm]oon*.gba"
+rom_base_path="$BaseGameDir/$BaseGBADir/"
+locate_rom_yaml
+echo "rom_path=$found_rom_path" >> randomizerlauncheryaml.ini
+found_rom_path=""
+echo "" >> randomizerlauncheryaml.ini
+echo "[marioland2-a-yaml]" >> randomizerlauncheryaml.ini
+echo "YAMLFilePath=/media/fat/Scripts/randomizers/yamls/marioland2/MiSTerPlayerSML2.yaml" >> randomizerlauncheryaml.ini
+echo "progression_balancing=50" >> randomizerlauncheryaml.ini
+echo "accessibility=items" >> randomizerlauncheryaml.ini
+rom_hash=""
+rom_filename_pattern="*[Ss]uper*[Mm]ario*[Ll]and*2*.gb"
+rom_base_path="$BaseGameDir/$BaseGameboyDir/"
+locate_rom_yaml
+echo "rom_path=$found_rom_path" >> randomizerlauncheryaml.ini
+found_rom_path=""
+echo "" >> randomizerlauncheryaml.ini

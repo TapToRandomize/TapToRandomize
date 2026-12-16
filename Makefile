@@ -34,7 +34,7 @@ taptorandomize: python-bundle
 	cp -R randomizers/* build/TapToRandomize/randomizers/
 	cp -R vendor/dq3hf build/TapToRandomize/randomizers/
 	cp -R vendor/cotm-randomizer build/TapToRandomize/randomizers/
-	bash scripts/bundle-archipelago.sh vendor/ArchipelagoMiSTer build/TapToRandomize/randomizers/archipelago-0.5.0-MiSTerFPGA
+	bash scripts/bundle-archipelago.sh vendor/ArchipelagoMiSTer build/TapToRandomize/randomizers/archipelago-0.6.8-MiSTerFPGA
 	cp -R vendor/python-armhf build/TapToRandomize/randomizers/python-armhf
 	if [ -d vendor/wheels-armhf ]; then cp -R vendor/wheels-armhf build/TapToRandomize/randomizers/wheels-armhf; fi
 	cp -R vendor/actraiser-randomizer build/TapToRandomize/randomizers/

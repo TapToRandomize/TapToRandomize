@@ -1,0 +1,6 @@
+name: MiSTerPlayer
+game: Super Mario Land 2
+description: TapToRandomize MiSTer player file for Super Mario Land 2
+Super Mario Land 2:
+  progression_balancing: '50'
+  accessibility: items

@@ -37,6 +37,11 @@ def set_host(config):
     doc["yoshisisland_options"]["rom_file"] = config["smw2-a-yaml"]["rom_path"]
     doc["yugioh06_settings"]["rom_file"] = config["ygo-a-yaml"]["rom_path"]
     doc["zillion_options"]["rom_file"] = config["zillion-a-yaml"]["rom_path"]
+    doc["cvcotm_options"]["rom_file"] = config["cvcotm-a-yaml"]["rom_path"]
+    doc["earthbound_options"]["rom_file"] = config["earthbound-a-yaml"]["rom_path"]
+    doc["mm2_options"]["rom_file"] = config["mm2-a-yaml"]["rom_path"]
+    doc["mm3_options"]["rom_file"] = config["mm3-a-yaml"]["rom_path"]
+    doc["sml2_options"]["rom_file"] = config["marioland2-a-yaml"]["rom_path"]
     with open(config["basedirs"]["HostYamlPath"], 'w') as f:
         yaml.dump(doc, f, default_flow_style=False)
 

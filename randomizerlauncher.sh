@@ -50,10 +50,12 @@ archipelago_generate(){
 	setupPythonEnv
 	# Pre-install the headless Archipelago dependency set into the venv: the
 	# project's requirements.txt minus kivy/cython/cymem (GUI/build-only, no
-	# armhf wheels on stock MiSTer), plus two the stock list omits:
+	# armhf wheels on stock MiSTer), plus three the stock list omits or adds in
+	# 0.6.x:
 	#   - requests: the sm (Super Metroid) world imports it at load time.
 	#   - setuptools<81: the pokee (Pokemon Emerald) world imports pkg_resources,
 	#     which setuptools 81+ no longer ships.
+	#   - pathspec: a 0.6.x runtime dependency (world/option machinery).
 	# ModuleUpdate is patched at build time to skip auto-install
 	# (scripts/bundle-archipelago.sh), so this pre-install is the sole
 	# dependency mechanism.
@@ -68,9 +70,9 @@ archipelago_generate(){
 	# by scripts/build-vendored-wheels.sh.
 	if [ -d "$RandomizerBasedir/wheels-armhf" ]; then
 		python -m pip install --no-index --find-links "$RandomizerBasedir/wheels-armhf" PyYAML bsdiff4 pyevermizer zilliandomizer --cache-dir=/media/fat/Scripts/randomizers/taptorandomizetmp/
-		python -m pip install colorama websockets jellyfish jinja2 schema platformdirs certifi orjson typing_extensions requests "setuptools<81" --cache-dir=/media/fat/Scripts/randomizers/taptorandomizetmp/
+		python -m pip install colorama websockets jellyfish jinja2 schema platformdirs certifi orjson typing_extensions pathspec requests "setuptools<81" --cache-dir=/media/fat/Scripts/randomizers/taptorandomizetmp/
 	else
-		python -m pip install colorama websockets PyYAML jellyfish jinja2 schema bsdiff4 platformdirs certifi orjson typing_extensions requests "setuptools<81" --cache-dir=/media/fat/Scripts/randomizers/taptorandomizetmp/
+		python -m pip install colorama websockets PyYAML jellyfish jinja2 schema bsdiff4 platformdirs certifi orjson typing_extensions pathspec requests "setuptools<81" --cache-dir=/media/fat/Scripts/randomizers/taptorandomizetmp/
 	fi
 	python $RandomizerBasedir/yamlupdater.py
         if [[ -z ${TmpDir} ]]; then
@@ -702,6 +704,46 @@ zillion-a(){
         archipelago_generate 
         SystemForAutolaunch="SMS"
 }
+earthbound-a(){
+        BaseRandoDir=$BaseGameDir/$BaseSnesDir/$EarthBoundRandoDir
+        shift_old_seeds
+        ArchipelagoPlayerDir=$BaseYamlDir/$EarthBoundPlayerDir
+        ArchipelagoFileEnding='.sfc'
+        archipelago_generate 
+        SystemForAutolaunch="SNES"
+}
+mm2-a(){
+        BaseRandoDir=$BaseGameDir/$BaseNesDir/$MM2RandoDir
+        shift_old_seeds
+        ArchipelagoPlayerDir=$BaseYamlDir/$MM2PlayerDir
+        ArchipelagoFileEnding='.nes'
+        archipelago_generate 
+        SystemForAutolaunch="NES"
+}
+mm3-a(){
+        BaseRandoDir=$BaseGameDir/$BaseNesDir/$MM3RandoDir
+        shift_old_seeds
+        ArchipelagoPlayerDir=$BaseYamlDir/$MM3PlayerDir
+        ArchipelagoFileEnding='.nes'
+        archipelago_generate 
+        SystemForAutolaunch="NES"
+}
+cvcotm-a(){
+        BaseRandoDir=$BaseGameDir/$BaseGBADir/$CVCOTMRandoDir
+        shift_old_seeds
+        ArchipelagoPlayerDir=$BaseYamlDir/$CVCOTMPlayerDir
+        ArchipelagoFileEnding='.gba'
+        archipelago_generate 
+        SystemForAutolaunch="GBA"
+}
+marioland2-a(){
+        BaseRandoDir=$BaseGameDir/$BaseGameboyDir/$SML2RandoDir
+        shift_old_seeds
+        ArchipelagoPlayerDir=$BaseYamlDir/$SML2PlayerDir
+        ArchipelagoFileEnding='.gb'
+        archipelago_generate 
+        SystemForAutolaunch="GAMEBOY"
+}
 dq3(){
         BaseRandoDir=$BaseGameDir/$BaseSnesDir/$DQ3RandoDir
         shift_old_seeds
@@ -767,6 +809,11 @@ call_menu(){
                yoshi-a "Yoshi's Island SNES (Archipelago)"
                yugioh06-a "YuGiOh Ultimate Masters 2006 GBA (Archipelago)"
                zillion-a "Zillion SMS (Archipelago)"
+               earthbound-a "EarthBound SNES (Archipelago)"
+               mm2-a "Mega Man 2 NES (Archipelago)"
+               mm3-a "Mega Man 3 NES (Archipelago)"
+               cvcotm-a "Castlevania Circle of the Moon GBA (Archipelago)"
+               marioland2-a "Super Mario Land 2 GB (Archipelago)"
                dq3 "Dragon's Quest 3 Super Famicom (cleartonic)"
                cotm "Circle of the Moon (calm-palm)"
                ar "Actraiser Randomizer (Osteoclave)"
@@ -820,6 +867,11 @@ call_menu(){
                 yoshi-a) yoshi-a ;;  
                 yugioh06-a) yugioh06-a ;;
                 zillion-a) zillion-a ;;
+                earthbound-a) earthbound-a ;;
+                mm2-a) mm2-a ;;
+                mm3-a) mm3-a ;;
+                cvcotm-a) cvcotm-a ;;
+                marioland2-a) marioland2-a ;;
                 dq3) dq3 ;;
                 cotm) cotm ;;
                 ar) ar ;;
@@ -863,6 +915,11 @@ case $1 in
         yoshi-a) yoshi-a ;;  
         yugioh06-a) yugioh06-a ;;
         zillion-a) zillion-a ;;
+        earthbound-a) earthbound-a ;;
+        mm2-a) mm2-a ;;
+        mm3-a) mm3-a ;;
+        cvcotm-a) cvcotm-a ;;
+        marioland2-a) marioland2-a ;;
         dq3) dq3 ;;
         cotm) cotm ;;
         ar) ar ;;

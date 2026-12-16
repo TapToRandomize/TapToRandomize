@@ -1,0 +1,6 @@
+name: MiSTerPlayer
+game: EarthBound
+description: TapToRandomize MiSTer player file for EarthBound
+EarthBound:
+  progression_balancing: '50'
+  accessibility: items
