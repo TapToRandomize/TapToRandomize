@@ -53,3 +53,9 @@
 [submodule "vendor/zilliandomizer"]
 	path = vendor/zilliandomizer
 	url = https://github.com/beauxq/zilliandomizer.git
+[submodule "vendor/terrorwave"]
+	path = vendor/terrorwave
+	url = https://github.com/abyssonym/terrorwave.git
+[submodule "vendor/ffl3rando"]
+	path = vendor/ffl3rando
+	url = https://github.com/abyssonym/ffl3rando.git

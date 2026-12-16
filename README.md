@@ -114,11 +114,15 @@ sr (SNES Shadowrun)
 
 bof3vv (PSX Breath of Fire 3 (Vast Violence))
 
-ffl2 (GBA Final Fantasy Legend 2 (Mighty Power))
+ffl2 (GB Final Fantasy Legend 2 (Mighty Power))
 
 fft (PSX Final Fantasy Tactics)
 
 bof2 (SNES Breath of Fire II (Painsong))
+
+tw (SNES Lufia 2 (Terror Wave))
+
+ffl3 (GB Final Fantasy Legend 3)
 
 (from wijnen)
 
@@ -188,6 +192,8 @@ cleartonic for the Dragon Quest 3 Heavenly Flight randomizer https://github.com/
 calm-palm for the Castlevania Cirlce of the Moon randomizer https://github.com/calm-palm/cotm-randomizer/
 
 abyssonym for the Breath of Fire II "Painsong" randomizer https://github.com/abyssonym/painsong
+
+abyssonym for the Lufia 2 "Terror Wave" randomizer https://github.com/abyssonym/terrorwave and the Final Fantasy Legend III randomizer https://github.com/abyssonym/ffl3rando
 
 GateGuy for the Simple Randomizer Maker engine, and dethwing for the Wonder Boy in Monster World randomizer built on it
 

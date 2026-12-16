@@ -212,7 +212,7 @@ echo "FFTRomPath=$found_rom_path" >> randomizerlauncher.ini
 found_rom_path=""
 echo "FFTRandoDir=FFTRando" >> randomizerlauncher.ini
 rom_hash="3152808421"
-rom_filename_pattern="*[Ff]inal*[Ff]antasy*[Ll]egend*[3iI].gb"
+rom_filename_pattern="*[Ff]inal*[Ff]antasy*[Ll]egend*[3iI]*.gb"
 rom_base_path="$BaseGameDir/$BaseGameboyDir/"
 locate_rom
 echo "FFL2Evolutions=1" >> randomizerlauncher.ini
@@ -226,6 +226,42 @@ echo "FFL2Treasure=1" >> randomizerlauncher.ini
 echo "FFL2RomPath=$found_rom_path" >> randomizerlauncher.ini
 found_rom_path=""
 echo "FFL2RandoDir=FFL2Rando" >> randomizerlauncher.ini
+echo "TWCharacters=1" >> randomizerlauncher.ini
+echo "TWItems=1" >> randomizerlauncher.ini
+echo "TWSpells=1" >> randomizerlauncher.ini
+echo "TWMonsters=1" >> randomizerlauncher.ini
+echo "TWMonsterMovements=1" >> randomizerlauncher.ini
+echo "TWCapsuleMonsters=1" >> randomizerlauncher.ini
+echo "TWShops=1" >> randomizerlauncher.ini
+echo "TWTreasure=1" >> randomizerlauncher.ini
+echo "TWVanilla=0" >> randomizerlauncher.ini
+echo "TWOpenWorld=0" >> randomizerlauncher.ini
+echo "TWRandoDir=TWRando" >> randomizerlauncher.ini
+rom_hash=""
+rom_filename_pattern="*[Ll]ufia*[2iI]*.sfc"
+rom_base_path="$BaseGameDir/$BaseSnesDir/"
+locate_rom
+echo "TWRomPath=$found_rom_path" >> randomizerlauncher.ini
+found_rom_path=""
+echo "FFL3Enemies=1" >> randomizerlauncher.ini
+echo "FFL3Treasure=1" >> randomizerlauncher.ini
+echo "FFL3Drops=1" >> randomizerlauncher.ini
+echo "FFL3Stats=1" >> randomizerlauncher.ini
+echo "FFL3Formations=1" >> randomizerlauncher.ini
+echo "FFL3Equipment=1" >> randomizerlauncher.ini
+echo "FFL3Shops=1" >> randomizerlauncher.ini
+echo "FFL3Transformations=1" >> randomizerlauncher.ini
+echo "FFL3RandoDir=FFL3Rando" >> randomizerlauncher.ini
+rom_hash=""
+rom_filename_pattern="*[Ff]inal*[Ff]antasy*[Ll]egend*[Ii][Ii][Ii]*.gb"
+rom_base_path="$BaseGameDir/$BaseGameboyDir/"
+locate_rom
+if [ -z "$found_rom_path" ]; then
+        rom_filename_pattern="*[Ff]inal*[Ff]antasy*[Ll]egend*[3]*.gb"
+        locate_rom
+fi
+echo "FFL3RomPath=$found_rom_path" >> randomizerlauncher.ini
+found_rom_path=""
 rom_hash="1985066866"
 rom_filename_pattern="*[Mm]etal*[Gg]ear*"
 rom_base_path="$BaseGameDir/$BaseMSXDir/"

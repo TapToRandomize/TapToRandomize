@@ -342,6 +342,27 @@ else
 fi
 
 # ---------------------------------------------------------------------------
+# 9b2. Abyssonym-family vendor sources: terrorwave + ffl3rando present, and
+#    their pinned randomtools expose the custom_difficulty kwarg their
+#    randomizer.py calls (an older pin would crash at runtime).
+# ---------------------------------------------------------------------------
+section "Abyssonym vendor sources (terrorwave, ffl3rando)"
+if [ ! -f vendor/terrorwave/randomizer.py ]; then
+    skip "terrorwave submodule source" "vendor/terrorwave not initialized (git submodule update --init --recursive vendor/terrorwave)"
+elif [ ! -f vendor/ffl3rando/randomizer.py ]; then
+    skip "ffl3rando submodule source" "vendor/ffl3rando not initialized (git submodule update --init --recursive vendor/ffl3rando)"
+elif ! grep -q 'custom_difficulty' vendor/terrorwave/randomtools/interface.py; then
+    fail "terrorwave randomtools pin supports custom_difficulty"
+elif ! grep -q 'custom_difficulty' vendor/ffl3rando/randomtools/interface.py; then
+    fail "ffl3rando randomtools pin supports custom_difficulty"
+else
+    pass "terrorwave submodule source present"
+    pass "ffl3rando submodule source present"
+    pass "terrorwave randomtools custom_difficulty supported"
+    pass "ffl3rando randomtools custom_difficulty supported"
+fi
+
+# ---------------------------------------------------------------------------
 # 9c. Launcher wiring consistency: every menu entry must be dispatchable.
 #    Guards against half-wired worlds -- a function present but missing a
 #    menu or CLI dispatch case (the class of bug that briefly left Pokemon

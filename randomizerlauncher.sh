@@ -145,7 +145,6 @@ bof3vv_options(){
                 bof3vvoptions="{$bof3vvoptions}t"
         fi        
         seed=$RANDOM
-        bof3vvoptions="$bof3vvoptions $BOF3RomPath $seed"
         echo "$bof3vvoptions"
 }
 bof2_options(){
@@ -262,7 +261,6 @@ ffl2_options(){
                 ffl2options="{$ffl2options}t"
         fi        
         seed=$RANDOM
-        ffl2options="$ffl2options $FFL2RomPath $seed"
         echo "$ffl2options"
 }
 fft_options(){
@@ -301,8 +299,71 @@ fft_options(){
                 fftoptions="{$fftoptions}y"
         fi        
         seed=$RANDOM
-        fftoptions="$fftoptions $FFTRomPath $seed"
         echo "$fftoptions"
+}
+tw_options(){
+        twoptions='-'
+        if (( TWCharacters > 0 )); then
+                twoptions="{$twoptions}c"
+        fi
+        if (( TWItems > 0 )); then
+                twoptions="{$twoptions}i"
+        fi
+        if (( TWSpells > 0 )); then
+                twoptions="{$twoptions}l"
+        fi
+        if (( TWMonsters > 0 )); then
+                twoptions="{$twoptions}m"
+        fi
+        if (( TWMonsterMovements > 0 )); then
+                twoptions="{$twoptions}o"
+        fi
+        if (( TWCapsuleMonsters > 0 )); then
+                twoptions="{$twoptions}p"
+        fi
+        if (( TWShops > 0 )); then
+                twoptions="{$twoptions}s"
+        fi
+        if (( TWTreasure > 0 )); then
+                twoptions="{$twoptions}t"
+        fi
+        if (( TWVanilla > 0 )); then
+                twoptions="{$twoptions}v"
+        fi
+        if (( TWOpenWorld > 0 )); then
+                twoptions="{$twoptions}w"
+        fi
+        seed=$RANDOM
+        echo "$twoptions"
+}
+ffl3_options(){
+        ffl3options='-'
+        if (( FFL3Enemies > 0 )); then
+                ffl3options="{$ffl3options}a"
+        fi
+        if (( FFL3Treasure > 0 )); then
+                ffl3options="{$ffl3options}c"
+        fi
+        if (( FFL3Drops > 0 )); then
+                ffl3options="{$ffl3options}d"
+        fi
+        if (( FFL3Stats > 0 )); then
+                ffl3options="{$ffl3options}e"
+        fi
+        if (( FFL3Formations > 0 )); then
+                ffl3options="{$ffl3options}f"
+        fi
+        if (( FFL3Equipment > 0 )); then
+                ffl3options="{$ffl3options}q"
+        fi
+        if (( FFL3Shops > 0 )); then
+                ffl3options="{$ffl3options}s"
+        fi
+        if (( FFL3Transformations > 0 )); then
+                ffl3options="{$ffl3options}t"
+        fi
+        seed=$RANDOM
+        echo "$ffl3options"
 }
 cotm_options(){
         echo -e "ignoreCleansing $COTMignoreCleansing #boolean\napplyAutoRunPatch $COTMapplyAutoRunPatch #boolean" > "options.txt"
@@ -403,8 +464,10 @@ bof3vv(){
         cd randomizers/bof3_vast_violence
         setupPythonEnv
         bof3vv_options
-        python randomizer.py $bof3vvoptions
-        mv *.iso $BaseRandoDir/current/
+        cp "$BOF3RomPath" ./bof3.iso
+        python randomizer.py bof3.iso "$bof3vvoptions" "$seed"
+        rm bof3.iso
+        mv bof3.*.iso $BaseRandoDir/current/
         cd ../../
         deactivate
         SystemForAutolaunch=PSX
@@ -416,8 +479,10 @@ ffl2(){
         cd randomizers/ffl2mp
         setupPythonEnv
         ffl2_options
-        python randomizer.py $ffl2options
-        mv *.gb $BaseRandoDir/current/
+        cp "$FFL2RomPath" ./ffl2.gb
+        python randomizer.py ffl2.gb "$ffl2options" "$seed"
+        rm ffl2.gb
+        mv ffl2.*.gb $BaseRandoDir/current/
         cd ../../
         deactivate
         SystemForAutolaunch=GAMEBOY
@@ -429,11 +494,43 @@ fft(){
         cd randomizers/fftrctcr
         setupPythonEnv
         fft_options
-        python randomizer.py $fftoptions
-        mv *.iso $BaseRandoDir/current/
+        cp "$FFTRomPath" ./fft.iso
+        python randomizer.py fft.iso "$fftoptions" "$seed"
+        rm fft.iso
+        mv fft.*.iso $BaseRandoDir/current/
         cd ../../
         deactivate
         SystemForAutolaunch=PSX
+}
+tw(){
+        BaseRandoDir=$BaseGameDir/$BaseSnesDir/$TWRandoDir
+        shift_old_seeds
+        EnvIdentifier="tw"
+        cd randomizers/terrorwave
+        setupPythonEnv
+        tw_options
+        cp "$TWRomPath" ./lufia2.sfc
+        python randomizer.py lufia2.sfc "$twoptions" "$seed"
+        rm lufia2.sfc
+        mv lufia2.*.sfc $BaseRandoDir/current/
+        cd ../../
+        deactivate
+        SystemForAutolaunch=SNES
+}
+ffl3(){
+        BaseRandoDir=$BaseGameDir/$BaseGameboyDir/$FFL3RandoDir
+        shift_old_seeds
+        EnvIdentifier="ffl3"
+        cd randomizers/ffl3rando
+        setupPythonEnv
+        ffl3_options
+        cp "$FFL3RomPath" ./ffl3.gb
+        python randomizer.py ffl3.gb "$ffl3options" "$seed"
+        rm ffl3.gb
+        mv ffl3.*.gb $BaseRandoDir/current/
+        cd ../../
+        deactivate
+        SystemForAutolaunch=GAMEBOY
 }
 mg(){
 	    BaseRandoDir=$BaseGameDir/$BaseMSXDir/$MGRandoDir
@@ -840,6 +937,8 @@ call_menu(){
                bof2 "Breath of Fire II SNES (Painsong)"
                ffl2 "Final Fantasy Legend 2 GB (Abyssonym)"
                fft "Final Fantasy Tactics PSX (Abyssonym)"
+               tw "Lufia 2 SNES (Abyssonym)"
+               ffl3 "Final Fantasy Legend 3 GB (Abyssonym)"
                mg "Metal Gear MSX (Wijnen)"
                landstalker "Landstalker Genesis (Dinopony)"
                wb3 "Wonder Boy in Monster World Genesis (dethwing)"
@@ -899,6 +998,8 @@ call_menu(){
                 bof2) bof2 ;;
                 ffl2) ffl2 ;;
                 fft) fft ;;
+                tw) tw ;;
+                ffl3) ffl3 ;;
                 mg) mg ;;
                 landstalker) landstalker ;;
                 wb3) wb3 ;;
@@ -949,6 +1050,8 @@ case $1 in
         bof2) bof2 ;;
         ffl2) ffl2 ;;
         fft) fft ;;
+        tw) tw ;;
+        ffl3) ffl3 ;;
         mg) mg ;;
         mn64) mn64 ;;
         landstalker) landstalker ;;

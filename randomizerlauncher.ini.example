@@ -196,6 +196,32 @@ FFL2Treasure=1
 FFL2RomPath='/media/fat/cifs/GAMEBOY/randoroms/ffl2.gb'
 FFL2RandoDir=FFL2Rando
 
+#Lufia 2 Terror Wave options
+TWCharacters=1
+TWItems=1
+TWSpells=1
+TWMonsters=1
+TWMonsterMovements=1
+TWCapsuleMonsters=1
+TWShops=1
+TWTreasure=1
+TWVanilla=0
+TWOpenWorld=0
+TWRandoDir=TWRando
+TWRomPath='/media/fat/cifs/games/SNES/randoroms/lufia2.sfc'
+
+#Final Fantasy Legend 3 options
+FFL3Enemies=1
+FFL3Treasure=1
+FFL3Drops=1
+FFL3Stats=1
+FFL3Formations=1
+FFL3Equipment=1
+FFL3Shops=1
+FFL3Transformations=1
+FFL3RandoDir=FFL3Rando
+FFL3RomPath='/media/fat/cifs/games/GAMEBOY/randoroms/ffl3.gb'
+
 #Final Fantasy Tactics options
 FFTAbilities=1
 FFTMusic=0

@@ -45,6 +45,8 @@ taptorandomize: python-bundle
 	cp -R vendor/bof3_vast_violence build/TapToRandomize/randomizers/
 	cp -R vendor/ffl2mp build/TapToRandomize/randomizers/
 	cp -R vendor/fftrctcr build/TapToRandomize/randomizers/
+	cp -R vendor/terrorwave build/TapToRandomize/randomizers/
+	cp -R vendor/ffl3rando build/TapToRandomize/randomizers/
 	cp -R vendor/GS-Randomizer build/TapToRandomize/randomizers/
 	cp -R vendor/LADXR build/TapToRandomize/randomizers/
 	cp -R vendor/MegamanRandomizer build/TapToRandomize/randomizers/
