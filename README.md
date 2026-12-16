@@ -205,6 +205,8 @@ abyssonym for the Breath of Fire II "Painsong" randomizer https://github.com/aby
 
 abyssonym for the Lufia 2 "Terror Wave" randomizer https://github.com/abyssonym/terrorwave and the Final Fantasy Legend III randomizer https://github.com/abyssonym/ffl3rando
 
+abyssonym for the randomtools engine https://github.com/abyssonym/randomtools (GPL-3.0, LICENSE kept) that both of those randomizers are built on
+
 GateGuy for the Simple Randomizer Maker engine, and dethwing for the Wonder Boy in Monster World randomizer built on it
 
 Tristan Challener (meekrhino) for the Digimon World randomizer https://github.com/meekrhino/digimon_world_randomizer , vendored with attribution; it carries no formal software license, so please direct licensing questions to the author
