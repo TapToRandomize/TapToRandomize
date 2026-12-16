@@ -122,12 +122,24 @@ else
         fi
         # Behavioural: importing the patched module must leave update_ran True
         # (so the worlds-requirements scan and update() are no-ops).
-        if [ -n "$PYHOST" ]; then
-            if "$PYHOST" -c "import sys; sys.path.insert(0, '$TMP/ap'); import ModuleUpdate; sys.exit(0 if ModuleUpdate.update_ran else 1)" 2>/dev/null; then
-                pass "patched ModuleUpdate.update_ran is True"
-            else
-                fail "patched ModuleUpdate.update_ran is True"
-            fi
+        # ModuleUpdate hard-gates the interpreter at import time (it supports
+        # 3.11 through 3.13 and raises otherwise), so use a Python inside that
+        # window; skip when the host has none (e.g. python3 is 3.14+).
+        MU_PY="$PYHOST"
+        if [ -n "$MU_PY" ] && ! "$MU_PY" -c 'import sys; sys.exit(0 if (3, 11, 0) <= sys.version_info < (3, 14, 0) else 1)' 2>/dev/null; then
+            for cand in python3.13 python3.12 python3.11; do
+                if command -v "$cand" >/dev/null 2>&1; then
+                    MU_PY="$(command -v "$cand")"
+                    break
+                fi
+            done
+        fi
+        if [ -z "$MU_PY" ] || ! "$MU_PY" -c 'import sys; sys.exit(0 if (3, 11, 0) <= sys.version_info < (3, 14, 0) else 1)' 2>/dev/null; then
+            skip "patched ModuleUpdate.update_ran is True" "no Python 3.11-3.13 on this host (ModuleUpdate import gate)"
+        elif "$MU_PY" -c "import sys; sys.path.insert(0, '$TMP/ap'); import ModuleUpdate; sys.exit(0 if ModuleUpdate.update_ran else 1)" 2>/dev/null; then
+            pass "patched ModuleUpdate.update_ran is True"
+        else
+            fail "patched ModuleUpdate.update_ran is True"
         fi
     else
         fail "bundle-archipelago.sh ran"
