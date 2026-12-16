@@ -59,3 +59,12 @@
 [submodule "vendor/ffl3rando"]
 	path = vendor/ffl3rando
 	url = https://github.com/abyssonym/ffl3rando.git
+[submodule "vendor/alundra-randomizer"]
+	path = vendor/alundra-randomizer
+	url = https://github.com/Dinopony/alundra-randomizer.git
+[submodule "vendor/Sacred-Randomizer"]
+	path = vendor/Sacred-Randomizer
+	url = https://github.com/mainsqu33ze/Sacred-Randomizer.git
+[submodule "vendor/mkpsxiso"]
+	path = vendor/mkpsxiso
+	url = https://github.com/Lameguy64/mkpsxiso.git

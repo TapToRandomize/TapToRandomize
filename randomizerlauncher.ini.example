@@ -269,5 +269,15 @@ GSRomPath='/media/fat/cifs/games/GBA/randoroms/gs.gba'
 LADXRandoDir=LADXRando
 LADXRomPath='/media/fat/cifs/games/GAMEBOY/randoroms/ladx.gbc'
 
+#Fire Emblem: The Sacred Stones options; no toggles, the bundled config.yaml
+#defaults are used. Needs the FE8U (USA) GBA rom.
+SacredRandoDir=SacredRando
+SacredRomPath='/media/fat/cifs/games/GBA/randoroms/fe8.gba'
+
+#Alundra options; no toggles. Needs a 1.1 US (Rev 1) PSX chd, which is
+#extracted to a raw .bin before randomizing.
+AlundraRandoDir=AlundraRando
+AlundraChdPath='/media/fat/cifs/games/PSX/randoroms/alundra.chd'
+
 #Number of seeds to keep by default.
 KeepSeeds=3

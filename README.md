@@ -132,6 +132,8 @@ mg (MSX Metal Gear)
 
 landstalker (Genesis Landstalker)
 
+alundra (PSX Alundra)
+
 (from aerinon)
 
 alttp-door (SNES A Link To The Past Door Randomizer) (BETA, does not allow option changing easily)
@@ -147,6 +149,10 @@ wb3 (Genesis Wonder Boy in Monster World)
 (from Tristan Challener: https://github.com/meekrhino/digimon_world_randomizer , vendored with attribution; it carries no formal license)
 
 dw (PSX Digimon World)
+
+(from mainsqu33ze: https://github.com/mainsqu33ze/Sacred-Randomizer)
+
+sacred (GBA Fire Emblem: The Sacred Stones)
 
 Version: 0.5.0
 Author: akerasi (Allen Tipper)
@@ -198,5 +204,9 @@ abyssonym for the Lufia 2 "Terror Wave" randomizer https://github.com/abyssonym/
 GateGuy for the Simple Randomizer Maker engine, and dethwing for the Wonder Boy in Monster World randomizer built on it
 
 Tristan Challener (meekrhino) for the Digimon World randomizer https://github.com/meekrhino/digimon_world_randomizer , vendored with attribution; it carries no formal software license, so please direct licensing questions to the author
+
+Dinopony for the Alundra randomizer https://github.com/Dinopony/alundra-randomizer (MIT), which drives the bundled mkpsxiso/dumpsxiso tools https://github.com/Lameguy64/mkpsxiso (GPL-2.0, LICENSE kept) to dump and rebuild the disc image
+
+mainsqu33ze (Kody Degolier) for the Fire Emblem: The Sacred Stones randomizer https://github.com/mainsqu33ze/Sacred-Randomizer (MIT)
 
 And last but not least, the MiSTer FPGA project: https://github.com/MiSTer-devel/Wiki_MiSTer/wiki

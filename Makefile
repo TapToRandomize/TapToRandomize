@@ -7,7 +7,7 @@ endif
 # Build host architecture, resolved at Make parse time (shell uname -m).
 ARCH := $(shell uname -m)
 
-all: dq3hf cotm-randomizer python-bundle wheels mbc randstalker taptorandomize
+all: dq3hf cotm-randomizer python-bundle wheels mbc randstalker native-binaries taptorandomize
 
 dq3hf:
 	cd vendor/dq3hf && make
@@ -26,9 +26,18 @@ wheels: python-bundle
 	if [ "$(ARCH)" = "armv7l" ]; then bash scripts/build-wheels.sh; else bash scripts/build-wheels-docker.sh; fi
 randstalker:
 	cd vendor/randstalker/ && sh build_unix.sh
+# Native armhf randomizer binaries for the bundle (alundra-randomizer plus the
+# mkpsxiso/dumpsxiso tools alundra drives): cross-compiled via Docker
+# linux/arm/v7 on Debian Bullseye (glibc 2.31 = MiSTer). Built once and copied
+# from vendor/*/build/ (randstalker precedent); not tracked in git. Skipped
+# when the binaries are already present.
+native-binaries:
+	if [ ! -f vendor/alundra-randomizer/build/alundra-randomizer ] || [ ! -f vendor/mkpsxiso/build/mkpsxiso ] || [ ! -f vendor/mkpsxiso/build/dumpsxiso ]; then \
+		bash scripts/build-armhf-binaries.sh all; \
+	fi
 mbc:
 	cd vendor/mbc && cc -static -o mbc mbc.c
-taptorandomize: python-bundle
+taptorandomize: python-bundle native-binaries
 	# Start clean so the target is re-runnable (mv/zip would otherwise
 	# nest into a stale build/Scripts or update an old zip).
 	rm -rf build/TapToRandomize build/Scripts build/TapToRandomize-$(VERSION).zip
@@ -57,6 +66,14 @@ taptorandomize: python-bundle
 	cp -R vendor/digimonrando build/TapToRandomize/randomizers/
 	cp -R vendor/randstalker/build/ build/TapToRandomize/randomizers/
 	mv build/TapToRandomize/randomizers/build build/TapToRandomize/randomizers/randstalker
+	cp -R vendor/Sacred-Randomizer build/TapToRandomize/randomizers/
+	# Alundra: assemble the runtime layout the binary expects (./tools/ + ./presets/
+	# beside it), plus the pure-Python CHD extractor for the PSX chd input.
+	mkdir -p build/TapToRandomize/randomizers/alundra/presets build/TapToRandomize/randomizers/alundra/tools
+	cp vendor/alundra-randomizer/build/alundra-randomizer build/TapToRandomize/randomizers/alundra/
+	cp vendor/mkpsxiso/build/mkpsxiso vendor/mkpsxiso/build/dumpsxiso build/TapToRandomize/randomizers/alundra/tools/
+	cp vendor/alundra-randomizer/release_package/presets/default.json build/TapToRandomize/randomizers/alundra/presets/
+	cp scripts/chd_extract.py build/TapToRandomize/randomizers/alundra/
 	cp -R vendor/shadowrun-randomizer build/TapToRandomize/randomizers/
 	cp vendor/mbc/mbc build/TapToRandomize/randomizers/
 	# MiSTer-ready tree: dereference symlinks (raw.githubusercontent serves

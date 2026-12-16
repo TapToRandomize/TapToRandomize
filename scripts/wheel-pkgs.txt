@@ -5,3 +5,4 @@
 PyYAML
 bsdiff4
 pyevermizer
+zstandard

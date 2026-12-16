@@ -532,6 +532,47 @@ ffl3(){
         deactivate
         SystemForAutolaunch=GAMEBOY
 }
+sacred(){
+        BaseRandoDir=$BaseGameDir/$BaseGBADir/$SacredRandoDir
+        shift_old_seeds
+        seed=$RANDOM
+        EnvIdentifier="sacred"
+        cd randomizers/Sacred-Randomizer/
+        setupPythonEnv
+        # PyYAML is the only hard dep; ship it as a prebuilt armhf wheel (no network).
+        python -m pip install --no-index --find-links "$RandomizerBasedir/wheels-armhf" PyYAML --cache-dir=/media/fat/Scripts/randomizers/taptorandomizetmp/
+        python fe8_randomizer.py "$SacredRomPath" -c config.yaml -s "$seed" -o "$BaseRandoDir/current/$seed.gba"
+        # Sacred also drops a companion .txt report next to the ROM; keep current/ ROM-only.
+        rm "$BaseRandoDir/current/$seed.txt"
+        cd ../../
+        deactivate
+        SystemForAutolaunch=GBA
+}
+alundra(){
+        BaseRandoDir=$BaseGameDir/$BasePSXDir/$AlundraRandoDir
+        shift_old_seeds
+        seed=$RANDOM
+        EnvIdentifier="alundra"
+        cd randomizers/alundra/
+        setupPythonEnv
+        # The CHD->bin extractor needs zstandard (cdzs hunks); ship it as a wheel.
+        python -m pip install --no-index --find-links "$RandomizerBasedir/wheels-armhf" zstandard --cache-dir=/media/fat/Scripts/randomizers/taptorandomizetmp/
+        # MiSTer PSX trees are chd-only: extract the data track to a raw .bin
+        # (alundra requires exactly 600,359,760 bytes = the 1.1 US image).
+        python chd_extract.py "$AlundraChdPath" input.bin
+        # alundra has no --seed CLI arg; bake the seed into a preset copy so the
+        # run is reproducible (the bundled binary honours the preset "seed" key).
+        # default.json opens with a bare "{", so prepend the seed key after it
+        # (printf/tail keeps this busybox-sed-safe on MiSTer).
+        { printf '{\n    "seed": %s,\n' "$seed"; tail -n +2 presets/default.json; } > presets/taptorandomize.json
+        ./alundra-randomizer --preset=taptorandomize --input=input.bin --outputRom="$BaseRandoDir/current/$seed.bin" --nopause
+        rm input.bin
+        # alundra also writes a spoiler-log .json next to the ROM; keep current/ ROM-only.
+        rm "$BaseRandoDir/current/$seed.json"
+        deactivate
+        cd ../../
+        SystemForAutolaunch=PSX
+}
 mg(){
 	    BaseRandoDir=$BaseGameDir/$BaseMSXDir/$MGRandoDir
 	    shift_old_seeds
@@ -941,6 +982,8 @@ call_menu(){
                ffl3 "Final Fantasy Legend 3 GB (Abyssonym)"
                mg "Metal Gear MSX (Wijnen)"
                landstalker "Landstalker Genesis (Dinopony)"
+               alundra "Alundra PSX (Dinopony)"
+               sacred "Sacred Stones GBA (mainsqu33ze)"
                wb3 "Wonder Boy in Monster World Genesis (dethwing)"
                sr "Shadowrun SNES (Osteoclave)"
                alttp-door "A Link To The Past Door Randomizer SNES (aerinon)"
@@ -1002,6 +1045,8 @@ call_menu(){
                 ffl3) ffl3 ;;
                 mg) mg ;;
                 landstalker) landstalker ;;
+                alundra) alundra ;;
+                sacred) sacred ;;
                 wb3) wb3 ;;
                 sr) sr ;;
                 alttp-door) alttp-door ;;
@@ -1055,6 +1100,8 @@ case $1 in
         mg) mg ;;
         mn64) mn64 ;;
         landstalker) landstalker ;;
+        alundra) alundra ;;
+        sacred) sacred ;;
         wb3) wb3 ;;
         sr) sr ;;
         alttp-door) alttp-door ;;

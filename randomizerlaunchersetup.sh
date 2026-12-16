@@ -366,6 +366,20 @@ rom_base_path="$BaseGameDir/$BaseSnesDir/"
 locate_rom
 echo "BOF2RomPath=$found_rom_path" >> randomizerlauncher.ini
 found_rom_path=""
+echo "SacredRandoDir=SacredRando" >> randomizerlauncher.ini
+rom_hash="3730442826"
+rom_filename_pattern="*[Ff]ire*[Ee]mblem*[Ss]acred*[Ss]tones*.gba"
+rom_base_path="$BaseGameDir/$BaseGBADir/"
+locate_rom
+echo "SacredRomPath=$found_rom_path" >> randomizerlauncher.ini
+found_rom_path=""
+echo "AlundraRandoDir=AlundraRando" >> randomizerlauncher.ini
+rom_hash=""
+rom_filename_pattern="*[Aa]lundra*.chd"
+rom_base_path="$BaseGameDir/$BasePSXDir/"
+locate_rom
+echo "AlundraChdPath=$found_rom_path" >> randomizerlauncher.ini
+found_rom_path=""
 echo "[basedirs]" >> randomizerlauncheryaml.ini
 echo "HostYamlPath=/media/fat/Scripts/randomizers/yamls/host.yaml" >> randomizerlauncheryaml.ini
 echo "TmpDir=/media/fat/Scripts/randomizers/taptorandomizetmp/" >> randomizerlauncheryaml.ini

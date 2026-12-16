@@ -80,7 +80,7 @@ PYHOST="$(command -v python3 || command -v python || true)"
 if [ -z "$PYHOST" ]; then
     skip "py_compile (all)" "no host python3"
 else
-    REPO_PY=(scripts/make-dbjson.py randomizers/yamlupdater.py)
+    REPO_PY=(scripts/make-dbjson.py scripts/chd_extract.py randomizers/yamlupdater.py)
     for f in "${REPO_PY[@]}"; do
         [ -f "$f" ] || { skip "py_compile $f" "missing"; continue; }
         if "$PYHOST" -m py_compile "$f" 2>/dev/null; then
@@ -101,6 +101,19 @@ else
         done
     else
         skip "py_compile Archipelago entry points" "vendor/ArchipelagoMiSTer not present"
+    fi
+    # Sacred standalone CLI entry points (only if the submodule is present).
+    if [ -d vendor/Sacred-Randomizer ]; then
+        for f in vendor/Sacred-Randomizer/fe8_randomizer.py vendor/Sacred-Randomizer/fe8/cli.py vendor/Sacred-Randomizer/fe8/randomizer.py; do
+            [ -f "$f" ] || { skip "py_compile $f" "missing"; continue; }
+            if "$PYHOST" -m py_compile "$f" 2>/dev/null; then
+                pass "py_compile $f"
+            else
+                fail "py_compile $f"
+            fi
+        done
+    else
+        skip "py_compile Sacred entry points" "vendor/Sacred-Randomizer not present"
     fi
 fi
 
@@ -231,6 +244,9 @@ section "Makefile (VERSION + dry-run)"
 if ! command -v make >/dev/null 2>&1; then
     skip "Makefile checks" "make not installed"
 else
+    # Capture the dry-run once; grepping a live pipe races with the suite's
+    # pipefail (grep -q exits on first match, make then dies on SIGPIPE).
+    MAKE_DRYRUN="$(make -n taptorandomize 2>/dev/null || true)"
     # VERSION derives from the nearest reachable git tag. A tagless checkout
     # (some CI configs) has no tag; that is the documented "dev" fallback, so
     # skip rather than fail. When a tag IS reachable the version must be numeric.
@@ -238,17 +254,27 @@ else
     if [ -z "$DESCRIBE" ]; then
         skip "Makefile VERSION resolves" "no git tag reachable (dev fallback)"
     else
-        TAGVER="$(make -n taptorandomize 2>/dev/null | grep -oE 'TapToRandomize-[0-9][0-9.]*\.zip' | head -1)"
+        TAGVER="$(grep -oE 'TapToRandomize-[0-9][0-9.]*\.zip' <<< "$MAKE_DRYRUN" | head -1)"
         if [ -n "$TAGVER" ]; then
             pass "Makefile VERSION resolves ($TAGVER)"
         else
             fail "Makefile VERSION resolves (tag $DESCRIBE reachable but VERSION not numeric)"
         fi
     fi
-    if make -n taptorandomize 2>/dev/null | grep -q "python-armhf"; then
+    if grep -q "python-armhf" <<< "$MAKE_DRYRUN"; then
         pass "Makefile references python-armhf bundle"
     else
         fail "Makefile references python-armhf bundle"
+    fi
+    if grep -q "Sacred-Randomizer" <<< "$MAKE_DRYRUN"; then
+        pass "Makefile copies Sacred-Randomizer into build"
+    else
+        fail "Makefile copies Sacred-Randomizer into build"
+    fi
+    if grep -q "randomizers/alundra" <<< "$MAKE_DRYRUN"; then
+        pass "Makefile assembles alundra bundle layout"
+    else
+        fail "Makefile assembles alundra bundle layout"
     fi
 fi
 
@@ -294,10 +320,10 @@ if [ -f scripts/build-wheels.sh ] && [ -f scripts/wheel-pkgs.txt ]; then
         line="${line%%#*}"; line="${line// }"
         [ -n "$line" ] && npkgs=$((npkgs+1))
     done < scripts/wheel-pkgs.txt
-    if [ "$npkgs" -ge 3 ] && grep -q '^pyevermizer$' scripts/wheel-pkgs.txt; then
-        pass "wheel-pkgs.txt lists 3 packages (incl. pyevermizer)"
+    if [ "$npkgs" -ge 4 ] && grep -q '^pyevermizer$' scripts/wheel-pkgs.txt && grep -q '^zstandard$' scripts/wheel-pkgs.txt; then
+        pass "wheel-pkgs.txt lists 4 packages (incl. pyevermizer, zstandard)"
     else
-        fail "wheel-pkgs.txt lists 3 packages (incl. pyevermizer)"
+        fail "wheel-pkgs.txt lists 4 packages (incl. pyevermizer, zstandard)"
     fi
     # On a non-32-bit-ARM host the native script must refuse (wrong arch).
     if [ "$(uname -m)" != "armv7l" ]; then
@@ -309,7 +335,7 @@ if [ -f scripts/build-wheels.sh ] && [ -f scripts/wheel-pkgs.txt ]; then
     else
         skip "build-wheels.sh arch guard" "on armv7l (would build natively)"
     fi
-    if command -v make >/dev/null 2>&1 && make -n taptorandomize 2>/dev/null | grep -q "wheels-armhf"; then
+    if command -v make >/dev/null 2>&1 && grep -q "wheels-armhf" <<< "$(make -n taptorandomize 2>/dev/null || true)"; then
         pass "Makefile copies wheels-armhf into build"
     else
         fail "Makefile copies wheels-armhf into build"
@@ -360,6 +386,49 @@ else
     pass "ffl3rando submodule source present"
     pass "terrorwave randomtools custom_difficulty supported"
     pass "ffl3rando randomtools custom_difficulty supported"
+fi
+
+# ---------------------------------------------------------------------------
+# 9d. Standalone native randomizers (Sacred, alundra): vendored sources plus
+#     the prebuilt armhf binaries the bundle copies (opt-in: the ELF checks
+#     skip until scripts/build-armhf-binaries.sh has produced them).
+# ---------------------------------------------------------------------------
+section "Standalone native randomizers (Sacred, alundra)"
+# Sacred: pure-Python CLI wrapper + the bundled config defaults.
+if [ -f vendor/Sacred-Randomizer/fe8_randomizer.py ] && [ -f vendor/Sacred-Randomizer/config.yaml ]; then
+    pass "Sacred-Randomizer vendored (CLI wrapper + config.yaml)"
+else
+    skip "Sacred-Randomizer vendored" "vendor/Sacred-Randomizer not present"
+fi
+# Alundra: vendored source + the default preset the launcher seed-bakes.
+if [ -f vendor/alundra-randomizer/src/main.cpp ] && [ -f vendor/alundra-randomizer/release_package/presets/default.json ]; then
+    pass "alundra-randomizer vendored (source + default preset)"
+else
+    skip "alundra-randomizer vendored" "vendor/alundra-randomizer not present"
+fi
+# armhf ELF checks on the prebuilt binaries, only when they exist.
+if [ -f vendor/alundra-randomizer/build/alundra-randomizer ] && command -v file >/dev/null 2>&1; then
+    if file vendor/alundra-randomizer/build/alundra-randomizer 2>/dev/null | grep -q "ARM, EABI5"; then
+        pass "alundra-randomizer binary is armhf ELF"
+    else
+        fail "alundra-randomizer binary is armhf ELF"
+        file vendor/alundra-randomizer/build/alundra-randomizer 2>/dev/null
+    fi
+else
+    skip "alundra-randomizer armhf ELF" "binary not built (run: make native-binaries)"
+fi
+if [ -f vendor/mkpsxiso/build/mkpsxiso ] && [ -f vendor/mkpsxiso/build/dumpsxiso ] && command -v file >/dev/null 2>&1; then
+    natarm=1
+    for b in vendor/mkpsxiso/build/mkpsxiso vendor/mkpsxiso/build/dumpsxiso; do
+        file "$b" 2>/dev/null | grep -q "ARM, EABI5" || natarm=0
+    done
+    if [ "$natarm" -eq 1 ]; then
+        pass "mkpsxiso/dumpsxiso binaries are armhf ELF"
+    else
+        fail "mkpsxiso/dumpsxiso binaries are armhf ELF"
+    fi
+else
+    skip "mkpsxiso/dumpsxiso armhf ELF" "binaries not built (run: make native-binaries)"
 fi
 
 # ---------------------------------------------------------------------------
