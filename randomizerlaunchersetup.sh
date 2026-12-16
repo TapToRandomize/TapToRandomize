@@ -135,6 +135,10 @@ echo "MLSSRandoDir=MLSSRando" >> randomizerlauncher.ini
 echo "MLSSPlayerDir=mlss" >> randomizerlauncher.ini
 echo "GLRandoDir=GLRando" >> randomizerlauncher.ini
 echo "GLPlayerDir=gl" >> randomizerlauncher.ini
+echo "BombermanHeroRandoDir=BombermanHeroRando" >> randomizerlauncher.ini
+echo "BombermanHeroPlayerDir=bombermanhero" >> randomizerlauncher.ini
+echo "PokemonCrystalRandoDir=PokemonCrystalRando" >> randomizerlauncher.ini
+echo "PokemonCrystalPlayerDir=pokemoncrystal" >> randomizerlauncher.ini
 echo "COTMRandoDir=COTMRando" >> randomizerlauncher.ini
 rom_hash="272442857"
 rom_filename_pattern="*[Cc]ircle*[Oo]f*[Tt]he*[Mm]oon*.gba"
@@ -1151,6 +1155,28 @@ echo "accessibility=items" >> randomizerlauncheryaml.ini
 rom_hash=""
 rom_filename_pattern="*[Gg]auntlet*[Ll]egends*.z64"
 rom_base_path="$BaseGameDir/$BaseN64Dir/"
+locate_rom_yaml
+echo "rom_path=$found_rom_path" >> randomizerlauncheryaml.ini
+found_rom_path=""
+echo "" >> randomizerlauncheryaml.ini
+echo "[bombermanhero-a-yaml]" >> randomizerlauncheryaml.ini
+echo "YAMLFilePath=/media/fat/Scripts/randomizers/yamls/bombermanhero/MiSTerPlayerBombermanHero.yaml" >> randomizerlauncheryaml.ini
+echo "progression_balancing=50" >> randomizerlauncheryaml.ini
+echo "accessibility=items" >> randomizerlauncheryaml.ini
+rom_hash=""
+rom_filename_pattern="*[Bb]omberman*[Hh]ero*"
+rom_base_path="$BaseGameDir/$BaseN64Dir/"
+locate_rom_yaml
+echo "rom_path=$found_rom_path" >> randomizerlauncheryaml.ini
+found_rom_path=""
+echo "" >> randomizerlauncheryaml.ini
+echo "[pokemoncrystal-a-yaml]" >> randomizerlauncheryaml.ini
+echo "YAMLFilePath=/media/fat/Scripts/randomizers/yamls/pokemoncrystal/MiSTerPlayerPokemonCrystal.yaml" >> randomizerlauncheryaml.ini
+echo "progression_balancing=50" >> randomizerlauncheryaml.ini
+echo "accessibility=items" >> randomizerlauncheryaml.ini
+rom_hash=""
+rom_filename_pattern="*[Pp]okemon*[Cc]rystal*.gbc"
+rom_base_path="$BaseGameDir/$BaseGameboyDir/"
 locate_rom_yaml
 echo "rom_path=$found_rom_path" >> randomizerlauncheryaml.ini
 found_rom_path=""

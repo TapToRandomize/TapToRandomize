@@ -96,6 +96,10 @@ mlss-a (GBA Mario & Luigi Superstar Saga)
 
 gl-a (N64 Gauntlet Legends)
 
+bombermanhero-a (N64 Bomberman Hero)
+
+pokemoncrystal-a (GBC Pokemon Crystal)
+
 ( From cleartonic: https://github.com/cleartonic/dq3hf )
 
 dq3 (SNES Dragon Quest 3 Heavenly Flight (works with English patch or JP rom))

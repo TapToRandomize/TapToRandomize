@@ -898,6 +898,22 @@ gl-a(){
         archipelago_generate 
         SystemForAutolaunch="N64"
 }
+bombermanhero-a(){
+        BaseRandoDir=$BaseGameDir/$BaseN64Dir/$BombermanHeroRandoDir
+        shift_old_seeds
+        ArchipelagoPlayerDir=$BaseYamlDir/$BombermanHeroPlayerDir
+        ArchipelagoFileEnding='.z64'
+        archipelago_generate
+        SystemForAutolaunch="N64"
+}
+pokemoncrystal-a(){
+        BaseRandoDir=$BaseGameDir/$BaseGameboyDir/$PokemonCrystalRandoDir
+        shift_old_seeds
+        ArchipelagoPlayerDir=$BaseYamlDir/$PokemonCrystalPlayerDir
+        ArchipelagoFileEnding='.gbc'
+        archipelago_generate
+        SystemForAutolaunch="GAMEBOY"
+}
 dq3(){
         BaseRandoDir=$BaseGameDir/$BaseSnesDir/$DQ3RandoDir
         shift_old_seeds
@@ -970,6 +986,8 @@ call_menu(){
                marioland2-a "Super Mario Land 2 GB (Archipelago)"
                mlss-a "Mario & Luigi Superstar Saga GBA (Archipelago)"
                gl-a "Gauntlet Legends N64 (Archipelago)"
+               bombermanhero-a "Bomberman Hero N64 (Archipelago)"
+               pokemoncrystal-a "Pokemon Crystal GBC (Archipelago)"
                dq3 "Dragon's Quest 3 Super Famicom (cleartonic)"
                cotm "Circle of the Moon (calm-palm)"
                ar "Actraiser Randomizer (Osteoclave)"
@@ -1034,6 +1052,8 @@ call_menu(){
                 marioland2-a) marioland2-a ;;
                 mlss-a) mlss-a ;;
                 gl-a) gl-a ;;
+                bombermanhero-a) bombermanhero-a ;;
+                pokemoncrystal-a) pokemoncrystal-a ;;
                 dq3) dq3 ;;
                 cotm) cotm ;;
                 ar) ar ;;
@@ -1088,6 +1108,8 @@ case $1 in
         marioland2-a) marioland2-a ;;
         mlss-a) mlss-a ;;
         gl-a) gl-a ;;
+        bombermanhero-a) bombermanhero-a ;;
+        pokemoncrystal-a) pokemoncrystal-a ;;
         dq3) dq3 ;;
         cotm) cotm ;;
         ar) ar ;;

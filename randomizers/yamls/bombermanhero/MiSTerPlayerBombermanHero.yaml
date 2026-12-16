@@ -1,0 +1,6 @@
+name: MiSTerPlayer
+game: Bomberman Hero
+description: TapToRandomize MiSTer player file for Bomberman Hero
+Bomberman Hero:
+  progression_balancing: '50'
+  accessibility: items

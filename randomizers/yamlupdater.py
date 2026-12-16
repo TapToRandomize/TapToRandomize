@@ -44,6 +44,8 @@ def set_host(config):
     doc["sml2_options"]["rom_file"] = config["marioland2-a-yaml"]["rom_path"]
     doc["mlss_options"]["rom_file"] = config["mlss-a-yaml"]["rom_path"]
     doc["gl_options"]["rom_file"] = config["gl-a-yaml"]["rom_path"]
+    doc["bombermanhero_settings"]["rom_file"] = config["bombermanhero-a-yaml"]["rom_path"]
+    doc["pokemon_crystal_settings"]["rom_file"] = config["pokemoncrystal-a-yaml"]["rom_path"]
     with open(config["basedirs"]["HostYamlPath"], 'w') as f:
         yaml.dump(doc, f, default_flow_style=False)
 

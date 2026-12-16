@@ -1,0 +1,6 @@
+name: MiSTerPlayer
+game: Pokemon Crystal
+description: TapToRandomize MiSTer player file for Pokemon Crystal
+Pokemon Crystal:
+  progression_balancing: '50'
+  accessibility: items

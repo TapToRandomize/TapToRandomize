@@ -134,6 +134,14 @@ MLSSPlayerDir=mlss
 GLRandoDir=GLRando
 GLPlayerDir=gl
 
+#Bomberman Hero-Archipelago options
+BombermanHeroRandoDir=BombermanHeroRando
+BombermanHeroPlayerDir=bombermanhero
+
+#Pokemon Crystal-Archipelago options
+PokemonCrystalRandoDir=PokemonCrystalRando
+PokemonCrystalPlayerDir=pokemoncrystal
+
 #Dragon Quest 3 options
 DQ3RandoDir=DQ3Rando
 DQ3RomPath=/media/fat/cifs/games/SNES/randoroms/dq3.smc

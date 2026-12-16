@@ -114,6 +114,9 @@ adventure_options:
   rom_args: " "
   # Set this to true to display item received messages in EmuHawk
   display_msgs: true
+bombermanhero_settings:
+  # File name of the Bomberman Hero US rom (big-endian N64; .z64 or .bin)
+  rom_file: "/media/fat/cifs/games/N64/randoroms/bombermanhero.z64"
 cv64_options:
   # File name of the CV64 US 1.0 rom
   rom_file: "/media/fat/cifs/games/N64/randoroms/cv64.z64"
@@ -188,6 +191,13 @@ oot_options:
   # true  for operating system default program
   # Alternatively, a path to a program to open the .z64 file with
   rom_start: true
+pokemon_crystal_settings:
+  # File name of your Pokemon Crystal rom (V1.0 or V1.1, US or EU)
+  rom_file: "/media/fat/cifs/games/GAMEBOY/randoroms/pokemoncrystal.gbc"
+  # Options provided here are used as overrides when patching the ROM.
+  option_overrides: {}
+  # The maximum allowed filler_trap_percentage
+  maximum_filler_trap_percentage: 20
 pokemon_emerald_settings:
   # File name of your English Pokemon Emerald ROM
   rom_file: "/media/fat/cifs/games/GBA/randoroms/pokee.gba"
