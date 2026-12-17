@@ -57,32 +57,15 @@ shift_old_seeds(){
 archipelago_generate(){
         EnvIdentifier='ap'
 	setupPythonEnv
-	# Pre-install the headless Archipelago dependency set into the venv: the
-	# project's requirements.txt minus kivy/cython/cymem (GUI/build-only, no
-	# armhf wheels on stock MiSTer), plus three the stock list omits or adds in
-	# 0.6.x:
-	#   - requests: the sm (Super Metroid) world imports it at load time.
-	#   - setuptools<81: the pokee (Pokemon Emerald) world imports pkg_resources,
-	#     which setuptools 81+ no longer ships.
-	#   - pathspec: a 0.6.x runtime dependency (world/option machinery).
-	# ModuleUpdate is patched at build time to skip auto-install
-	# (scripts/bundle-archipelago.sh), so this pre-install is the sole
-	# dependency mechanism.
-	# Compiled deps with no prebuilt armhf wheel (PyYAML, bsdiff4, and pyevermizer
-	# for soe) ship as prebuilt armhf wheels under wheels-armhf/, built natively on
-	# the armhf host (scripts/build-wheels.sh) or cross-compiled with Docker
-	# (scripts/build-wheels-docker.sh). They install from the local wheels only
-	# (--no-index), so no compiler is needed on the MiSTer and a future PyPI
-	# release cannot pull an uncompilable sdist. The remaining deps ship cp312
-	# armhf wheels or are pure-python and come from PyPI. zilliandomizer (zillion) is
-	# GitHub-only, so it is vendored (vendor/zilliandomizer) and built from source
-	# by scripts/build-vendored-wheels.sh.
-	if [ -d "$RandomizerBasedir/wheels-armhf" ]; then
-		python -m pip install --no-index --find-links "$RandomizerBasedir/wheels-armhf" PyYAML bsdiff4 pyevermizer zilliandomizer --cache-dir=/media/fat/Scripts/randomizers/taptorandomizetmp/
-		python -m pip install colorama websockets jellyfish jinja2 schema platformdirs certifi orjson typing_extensions pathspec requests "setuptools<81" --cache-dir=/media/fat/Scripts/randomizers/taptorandomizetmp/
-	else
-		python -m pip install colorama websockets PyYAML jellyfish jinja2 schema bsdiff4 platformdirs certifi orjson typing_extensions pathspec requests "setuptools<81" --cache-dir=/media/fat/Scripts/randomizers/taptorandomizetmp/
-	fi
+	# Headless Archipelago dependencies are pre-baked at build time into the
+	# bundled interpreter's site-packages (scripts/prebake-python-deps.sh): the
+	# wheel closure (PyYAML, bsdiff4, pyevermizer, zilliandomizer + the PyPI
+	# headless set with transitive deps) ships already unpacked, so the venv set
+	# up below picks them up via --system-site-packages and no runtime pip is
+	# needed (fully offline). ModuleUpdate is patched at build time to skip
+	# auto-install (scripts/bundle-archipelago.sh), so the pre-bake is the sole
+	# dependency mechanism. requests (sm world), setuptools<81 (pokee
+	# pkg_resources) and pathspec (0.6.x option machinery) are all in the set.
 	python $RandomizerBasedir/yamlupdater.py
         if [[ -z ${TmpDir} ]]; then
                 echo "TmpDir variable does not exist; if TmpDir is not set, this cannot run."
@@ -445,8 +428,14 @@ build_options_flags_sj(){
 }
 setupPythonEnv(){
         "$PY" -m ensurepip
-        if [ ! -e .venv$EnvIdentifier/bin/activate ]; then
-            "$PY" -m venv .venv$EnvIdentifier
+        # Deps are pre-baked into the bundled interpreter's site-packages at
+        # build time (scripts/prebake-python-deps.sh); the venv sees them via
+        # --system-site-packages, so no runtime pip is needed. Recreate any venv
+        # left over from a pre-1.0 install (created without system-site-packages)
+        # so an in-place upgrade picks the baked deps up.
+        if [ ! -e .venv$EnvIdentifier/bin/activate ] || ! grep -q "include-system-site-packages = true" .venv$EnvIdentifier/pyvenv.cfg 2>/dev/null; then
+            rm -rf .venv$EnvIdentifier
+            "$PY" -m venv --system-site-packages .venv$EnvIdentifier
         fi
         . .venv$EnvIdentifier/bin/activate
 }
@@ -548,8 +537,7 @@ sacred(){
         EnvIdentifier="sacred"
         cd randomizers/Sacred-Randomizer/
         setupPythonEnv
-        # PyYAML is the only hard dep; ship it as a prebuilt armhf wheel (no network).
-        python -m pip install --no-index --find-links "$RandomizerBasedir/wheels-armhf" PyYAML --cache-dir=/media/fat/Scripts/randomizers/taptorandomizetmp/
+        # PyYAML (the only hard dep) is pre-baked into site-packages at build time.
         python fe8_randomizer.py "$SacredRomPath" -c config.yaml -s "$seed" -o "$BaseRandoDir/current/$seed.gba"
         # Sacred also drops a companion .txt report next to the ROM; keep current/ ROM-only.
         rm "$BaseRandoDir/current/$seed.txt"
@@ -564,8 +552,7 @@ alundra(){
         EnvIdentifier="alundra"
         cd randomizers/alundra/
         setupPythonEnv
-        # The CHD->bin extractor needs zstandard (cdzs hunks); ship it as a wheel.
-        python -m pip install --no-index --find-links "$RandomizerBasedir/wheels-armhf" zstandard --cache-dir=/media/fat/Scripts/randomizers/taptorandomizetmp/
+        # The CHD->bin extractor needs zstandard (cdzs hunks); pre-baked at build time.
         # MiSTer PSX trees are chd-only: extract the data track to a raw .bin
         # (alundra requires exactly 600,359,760 bytes = the 1.1 US image).
         python chd_extract.py "$AlundraChdPath" input.bin
@@ -630,7 +617,8 @@ alttp-door(){
 	    cd randomizers/ALttPDoorRandomizer
 	    EnvIdentifier="alttpd"
 	    setupPythonEnv
-	    python -m pip install aenum fast-enum python-bps-continued aioconsole websockets colorama pyyaml --cache-dir=/media/fat/Scripts/randomizers/taptorandomizetmp/
+	    # Deps (aenum/fast-enum/python-bps-continued/aioconsole/websockets/colorama/pyyaml)
+	    # are pre-baked into site-packages at build time.
 	    python DungeonRandomizer.py --rom "$ALTTPDRomPath" --shuffle full --outputpath $BaseRandoDir/current --suppress_spoiler
 	    deactivate
 	    cd ../../
@@ -642,7 +630,7 @@ gs(){
 	    cd randomizers/GS-Randomizer
 	    EnvIdentifier="gs"
 	    setupPythonEnv
-	    python -m pip install hjson --cache-dir=/media/fat/Scripts/randomizers/taptorandomizetmp/
+	    # hjson is pre-baked into site-packages at build time.
 	    rm -f patched_*.gba patched_*.json
 	    cp "$GSRomPath" ./GOLDEN_SUN_A_AGSE00.gba
 	    sed "s/Seed: 42/Seed: $RANDOM/" /media/fat/Scripts/randomizers/jsons/GoldenSun.json > gs_seed.json
@@ -666,9 +654,10 @@ solarjetman(){
         shift_old_seeds
         EnvIdentifier="sj"
         setupPythonEnv
-        python -m pip install sj-rando --cache-dir=/media/fat/Scripts/randomizers/taptorandomizetmp/
+        # sj-rando is pre-baked into site-packages at build time; invoke its
+        # entry point directly (the console script is not recreated without pip).
         build_options_flags_sj
-        sj-rando $SJOptionsString --rompath "${SolarJetmanRom}"
+        python -c "from sj_rando import main; main()" $SJOptionsString --rompath "${SolarJetmanRom}"
         deactivate
         mv *.nes "$BaseRandoDir/current"
         SystemForAutolaunch="NES"

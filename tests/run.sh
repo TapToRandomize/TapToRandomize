@@ -511,6 +511,68 @@ else
 fi
 
 # ---------------------------------------------------------------------------
+# 9f. Pre-baked runtime deps (Phase B): the launcher must never run pip at
+#     runtime; every dependency ships unpacked in the bundled interpreter's
+#     site-packages (scripts/prebake-python-deps.sh), picked up by the venvs
+#     via --system-site-packages. Structural checks always; the re-bake is
+#     opt-in (network) via TAPTO_PREBAKE=1.
+# ---------------------------------------------------------------------------
+section "Pre-baked runtime deps (no runtime pip)"
+if [ ! -f scripts/prebake-python-deps.sh ]; then
+    skip "pre-bake script" "scripts/prebake-python-deps.sh missing"
+else
+    pass "pre-bake script present"
+    if command -v make >/dev/null 2>&1 && grep -q "prebake-python-deps.sh" <<< "$(make -n taptorandomize 2>/dev/null || true)"; then
+        pass "Makefile runs prebake before bundling"
+    else
+        fail "Makefile runs prebake before bundling"
+    fi
+fi
+if [ -f randomizerlauncher.sh ]; then
+    if grep -qE "pip install" randomizerlauncher.sh; then
+        fail "launcher has no runtime pip install"
+    else
+        pass "launcher has no runtime pip install"
+    fi
+    if grep -q -- "-m venv --system-site-packages" randomizerlauncher.sh; then
+        pass "launcher venvs use --system-site-packages"
+    else
+        fail "launcher venvs use --system-site-packages"
+    fi
+fi
+# The baked site-packages: every dep the launcher previously pip-installed must
+# be present as an unpacked wheel (dir or module file), plus the local
+# armhf-wheel deps (PyYAML, bsdiff4, pyevermizer, zilliandomizer, zstandard).
+if [ -f vendor/python-armhf/.prebake-ok ]; then
+    SP="vendor/python-armhf/lib/python3.12/site-packages"
+    missing=0
+    for p in yaml zstandard bsdiff4 pyevermizer zilliandomizer websockets jinja2 \
+             hjson sj_rando bps aioconsole requests setuptools colorama orjson \
+             jellyfish schema platformdirs certifi typing_extensions pathspec \
+             aenum fast_enum markupsafe idna urllib3 charset_normalizer; do
+        # Pure-python wheels may install a single module file (typing_extensions.py).
+        [ -e "$SP/$p" ] || [ -e "$SP/$p.py" ] || { missing=1; echo "    missing: $p" >&2; }
+    done
+    if [ "$missing" -eq 0 ]; then
+        pass "site-packages bake covers all runtime deps"
+    else
+        fail "site-packages bake covers all runtime deps"
+    fi
+    if [ "${TAPTO_PREBAKE:-0}" = "1" ]; then
+        rm -f vendor/python-armhf/.prebake-ok
+        if bash scripts/prebake-python-deps.sh >/dev/null 2>&1 && [ -f vendor/python-armhf/.prebake-ok ]; then
+            pass "prebake re-bake (opt-in) restores marker"
+        else
+            fail "prebake re-bake (opt-in) restores marker"
+        fi
+    else
+        skip "prebake re-bake" "set TAPTO_PREBAKE=1 to enable (network)"
+    fi
+else
+    skip "site-packages bake" "not baked (run: make prebake)"
+fi
+
+# ---------------------------------------------------------------------------
 # 10. Docker cross-compile route (opt-in: TAPTO_DOCKER_WHEELS=1). Builds the
 # armhf wheels under linux/arm/v7 QEMU and checks their platform tag.
 # ---------------------------------------------------------------------------

@@ -24,6 +24,13 @@ python-bundle:
 wheels: python-bundle
 	bash scripts/build-vendored-wheels.sh
 	if [ "$(ARCH)" = "armv7l" ]; then bash scripts/build-wheels.sh; else bash scripts/build-wheels-docker.sh; fi
+# Pre-bake the runtime Python dependency set into the bundled armhf CPython's
+# site-packages at build time (scripts/prebake-python-deps.sh), so the MiSTer
+# runtime never runs pip: the launcher's venvs pick the deps up via
+# --system-site-packages. Needs the bundled interpreter + the armhf wheels;
+# host-agnostic (fetches wheels, never runs the armhf binary). Idempotent.
+prebake: python-bundle wheels
+	bash scripts/prebake-python-deps.sh
 randstalker:
 	cd vendor/randstalker/ && sh build_unix.sh
 # Native armhf randomizer binaries for the bundle (alundra-randomizer plus the
@@ -48,7 +55,7 @@ romscan:
 	fi
 mbc:
 	cd vendor/mbc && cc -static -o mbc mbc.c
-taptorandomize: python-bundle native-binaries romscan
+taptorandomize: python-bundle native-binaries romscan prebake
 	# Start clean so the target is re-runnable (mv/zip would otherwise
 	# nest into a stale build/Scripts or update an old zip).
 	rm -rf build/TapToRandomize build/Scripts build/TapToRandomize-$(VERSION).zip

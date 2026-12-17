@@ -37,6 +37,12 @@ skips if already present), then copies every randomizer and stamps
   wheel): natively on an armv7l host, or cross-compiled via Docker elsewhere; skipped when present.
   Also builds the vendored zilliandomizer wheel (zillion's GitHub-only dep) from source with the
   host python3 — pure-python (py3-none-any), so no ARM host or Docker needed.
+- **prebake** — unpacks the full runtime dependency closure (Archipelago headless set, ALttP-door,
+  GS-Randomizer, Solar Jetman, Sacred, alundra deps + transitive deps) into the bundled
+  interpreter's site-packages at build time (`scripts/prebake-python-deps.sh`), so the MiSTer
+  runtime never runs pip: launcher venvs inherit the deps via `--system-site-packages`. Fetches
+  armv7l wheels from PyPI and builds the sdist-only `python-bps-continued` into a wheel; runs on
+  any host with python3 (never executes the armhf interpreter). Idempotent.
 - **dq3hf / cotm-randomizer / mbc / randstalker** — compiled natively for the host (armhf).
   randstalker needs cmake (built by `setup_build_environment.sh`).
 - **romscan** — cross-compiles the Go ROM-discovery/ini builder into a fully static armv7
@@ -45,7 +51,7 @@ skips if already present), then copies every randomizer and stamps
   prefers it over `randomizerlaunchersetup.sh` for first-run ini generation (~9x faster on
   a cold CIFS ROM tree, byte-parity verified).
 - **bundle-archipelago.sh** — copies the Archipelago source tree into the build and patches
-  `ModuleUpdate.py` so it never auto-installs dependencies (the launcher preinstalls them).
+  `ModuleUpdate.py` so it never auto-installs dependencies (the build-time pre-bake provides them).
 - **taptorandomize** — assembles `build/Scripts/` and zips it as `TapToRandomize-<version>.zip`.
 
 ## Cross-compile without an ARM host
@@ -88,8 +94,10 @@ The suite lints every shell script (shellcheck, error severity), syntax-checks t
 compiles the repo Python and the Archipelago entry points, confirms the ModuleUpdate
 neutralisation patch applies and leaves `update_ran` True, checks the bundled interpreter is a
 32-bit ARM/armhf ELF, validates the Makefile version + bundle references, checks the
-wheel-bundling wiring, runs the romscan Go unit tests + vet, and checks the db.json generator's
-schema. With `TAPTO_DOCKER_WHEELS=1` it also cross-compiles the armhf wheels via Docker. CI
+wheel-bundling wiring, runs the romscan Go unit tests + vet, verifies the launcher has no runtime
+pip and the site-packages bake covers every runtime dep, and checks the db.json generator's
+schema. With `TAPTO_DOCKER_WHEELS=1` it also cross-compiles the armhf wheels via Docker, and
+`TAPTO_PREBAKE=1` re-runs the pre-bake (network). CI
 (`.github/workflows/tests.yml`) runs the same suite.
 
 ## Hard / original way (to learn the toolchain)
